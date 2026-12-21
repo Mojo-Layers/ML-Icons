@@ -150,6 +150,10 @@ npm --prefix site run dev
 
 It deploys on Cloudflare Pages with build command `npm run site:build` and output directory `site/dist`.
 
+## Releasing
+
+Bump `version` in `package.json`, push, then publish a GitHub release tagged `v<version>`. `.github/workflows/release.yml` tests and publishes to npm under `@mojolayers`. It needs the repository secret `NPM_TOKEN`.
+
 ## Licence
 
 To be decided by Mojo Layers before the first public release.
