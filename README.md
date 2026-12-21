@@ -152,7 +152,7 @@ It deploys on Cloudflare Pages with build command `npm run site:build` and outpu
 
 ## Releasing
 
-Bump `version` in `package.json`, push, then publish a GitHub release tagged `v<version>`. `.github/workflows/release.yml` tests and publishes to npm under `@mojolayers`. It needs the repository secret `NPM_TOKEN`.
+Bump `version` in `package.json`, push, then publish a GitHub release tagged `v<version>`. `.github/workflows/release.yml` tests and publishes to npm under `@mojolayers` with npm Trusted Publishing, so no token is stored. The package's trusted publisher on npmjs.com is GitHub Actions, `Mojo-Layers` / `ML-Icons` / `release.yml`.
 
 ## Licence
 

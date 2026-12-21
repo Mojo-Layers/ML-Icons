@@ -1,7 +1,8 @@
 name: Publish to npm
 
 # Runs when a GitHub release is published. It never runs on ordinary pushes.
-# Needs the repository secret NPM_TOKEN: a granular token with publish access to the @mojolayers scope.
+# Publishes with npm Trusted Publishing (OIDC): no token is stored anywhere.
+# On npmjs.com, the package's trusted publisher must be: Mojo-Layers / ML-Icons / release.yml.
 
 on:
   release:
@@ -21,6 +22,8 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 or later, needed for Trusted Publishing
+        run: npm install -g npm@latest
       - run: npm ci
       - run: npm test
       - name: Release tag matches package.json
@@ -28,6 +31,4 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           [ "${GITHUB_REF_NAME#v}" = "$version" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1; }
-      - run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish --access public
