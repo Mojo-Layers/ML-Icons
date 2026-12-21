@@ -7,3 +7,5 @@ src/lucide.ts
 src/fontawesome.ts
 *.log
 .DS_Store
+site/node_modules/
+site/dist/

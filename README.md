@@ -139,6 +139,17 @@ npm test        # generate, build with tsup, then check
 
 To add a glyph, add its masters to `masters/`, run `npm test` and open a pull request.
 
+## Website
+
+The site at [icons.mojolayers.com](https://icons.mojolayers.com) lives in [`site/`](site): a Vite and React app that uses this package.
+
+```sh
+npm run site:build   # builds the package, then the site into site/dist
+npm --prefix site run dev
+```
+
+It deploys on Cloudflare Pages with build command `npm run site:build` and output directory `site/dist`.
+
 ## Licence
 
 To be decided by Mojo Layers before the first public release.

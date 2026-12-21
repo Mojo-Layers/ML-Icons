@@ -18,3 +18,5 @@ jobs:
       - run: npm test
       - name: Generated files are up to date
         run: git diff --exit-code -- svg docs/preview.svg
+      - name: Website builds
+        run: npm --prefix site ci && npm --prefix site run build

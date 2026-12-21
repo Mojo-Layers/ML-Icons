@@ -2,7 +2,14 @@
   "name": "@mojolayers/icons",
   "version": "0.2.0",
   "description": "ML Icons by Mojo Layers: one React icon set in nine styles, from quiet line icons to loud extruded ones.",
-  "keywords": ["icons", "react", "svg", "icon-library", "lucide", "font-awesome"],
+  "keywords": [
+    "icons",
+    "react",
+    "svg",
+    "icon-library",
+    "lucide",
+    "font-awesome"
+  ],
   "homepage": "https://icons.mojolayers.com",
   "repository": {
     "type": "git",
@@ -37,12 +44,16 @@
     },
     "./svg/*": "./svg/*"
   },
-  "files": ["dist", "svg"],
+  "files": [
+    "dist",
+    "svg"
+  ],
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "build": "npm run generate && tsup",
     "check": "node scripts/check.mjs",
-    "test": "npm run build && npm run check"
+    "test": "npm run build && npm run check",
+    "site:build": "npm ci && npm run build && npm --prefix site ci && npm --prefix site run build"
   },
   "peerDependencies": {
     "react": ">=18"
