@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src/icons/
+src/index.ts
+src/registry.ts
+src/lucide.ts
+src/fontawesome.ts
+*.log
+.DS_Store

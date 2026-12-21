@@ -1,0 +1,144 @@
+# ML Icons
+
+**One React icon set, nine styles.** Quiet line icons for a busy product dashboard, loud extruded ones for a studio homepage, all from one package and one set of names.
+
+Made by [Mojo Layers](https://mojolayers.com) · [icons.mojolayers.com](https://icons.mojolayers.com)
+
+![All nine styles of ML Icons](docs/preview.svg)
+
+## Install
+
+```sh
+npm i @mojolayers/icons
+```
+
+React 18 or later is a peer dependency.
+
+## Use
+
+```tsx
+import { ShieldCheck, Spinner } from '@mojolayers/icons';
+
+<ShieldCheck className="size-4 text-muted-foreground" />          // line, the default
+<ShieldCheck variant="duotone" size={48} />                         // two tones of one colour
+<ShieldCheck variant="tile" accent="#30A46C" size={20} />           // sidebar tile
+<ShieldCheck variant="extrude" color="#3A2C86" accent="#8B7CFF" />  // loud
+<Spinner className="size-4 animate-spin" />
+```
+
+Every icon is a named export, so bundlers only ship the icons you import. A single icon adds about 3 KB minified, before gzip.
+
+## Styles
+
+| Family | Variant | What it is | Good for |
+| --- | --- | --- | --- |
+| Core | `line` | 2-unit stroke, round ends, no fill | Product UI, tables, toolbars |
+| Core | `sharp` | The same lines with square ends and mitred corners | Formal, technical brands |
+| Core | `duotone` | Line plus a 28% tone of the ink colour | Empty states, settings cards |
+| Core | `tint` | Line plus a solid accent fill | Marketing, onboarding |
+| Core | `layered` | An accent copy offset down and right, like a misregistered print | Loud pages, campaign art |
+| Studio | `block` | Solid shapes with cut-out detail and one accent part | Navigation, dashboards |
+| Studio | `extrude` | Block shapes with real depth: accent face, ink side | Hero art, empty states |
+| Studio | `pixel` | Drawn cell by cell on a 12 × 12 grid | Dev tools, retro and playful brands |
+| Studio | `tile` | A white Block glyph on a coloured rounded square | Sidebars, launchers, category chips |
+
+All 132 icons come in the five core styles, and 72 of them also come in the four studio styles. If you ask a studio style of an icon that has no studio master yet, it falls back to `line`.
+
+## Props
+
+| Prop | Default | Notes |
+| --- | --- | --- |
+| `size` | `24` | Number (px) or any CSS length. Tailwind `size-*` classes work too. |
+| `variant` | `'line'` | One of the nine styles above. |
+| `strokeWidth` | `var(--ml-stroke, 2)` | Core styles only, in 24-grid units. `layered` uses 2.25. |
+| `color` | `currentColor` | The ink. Text colour classes such as `text-primary` just work. |
+| `accent` | `var(--ml-accent, #FF5A36)` | Fill for `tint`, `layered` and every studio style. For `tile` it is the tile colour. For `extrude` it is the face, and `color` is the side. |
+| `title` | none | Gives the icon a name for screen readers. Without it the icon is `aria-hidden`. |
+| `ref`, `className`, `style`, other SVG props | | Passed through to the `<svg>`. |
+
+The type for a prop that takes an icon is `IconComponent`. `LucideIcon` is exported as an alias of it, so existing prop types keep compiling.
+
+## Theming
+
+```css
+:root {
+  --ml-stroke: 2;
+  --ml-accent: #FF5A36;
+  --ml-tone-opacity: 0.28;
+}
+.boardroom {
+  --ml-accent: #1F3A8A;
+  --ml-tone-opacity: 0.16;
+}
+```
+
+## Coming from Lucide or Font Awesome
+
+Swap the import path and keep your names:
+
+```tsx
+// before
+import { AlertTriangle, Loader2, Edit } from 'lucide-react';
+// after
+import { AlertTriangle, Loader2, Edit } from '@mojolayers/icons/lucide';
+```
+
+Font Awesome names become components. React reads lowercase tags as HTML, so give each one a capitalised name when you import it:
+
+```tsx
+// before
+<FontAwesomeIcon icon={faXmark} />
+// after
+import { faXmark as Close } from '@mojolayers/icons/fontawesome';
+<Close />
+```
+
+Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 551 old names.
+
+### Icon names stored as strings
+
+If your app saves an icon name, for example in a database row, resolve it at render time:
+
+```tsx
+import { resolveIcon } from '@mojolayers/icons/registry';
+
+const Icon = resolveIcon(row.icon);           // 'AlertTriangle', 'faCabinetFiling', 'shield-check'…
+<Icon className="size-4" />                   // unknown names fall back to FileText
+```
+
+`@mojolayers/icons/registry` also exports `icons` (every component by name), `iconNames`, `studioIconNames` and `legacyNames`. It loads the whole set, so use it only where you need lookup by string, such as an icon picker.
+
+## Plain SVG
+
+Every icon in every style is also a standalone file in [`svg/`](svg), for example `svg/line/shield-check.svg` or `svg/tile/shield-check.svg`. The ink is `currentColor` and the accent is `#FF5A36`; change either in your own copy.
+
+## How it is built
+
+```
+masters/core.json     one stroke path + one fill path per glyph (24 grid)
+masters/studio.json   solid shape, cut-outs, accent part and pixel cells per glyph
+masters/aliases.json  old Lucide and Font Awesome names → ML names
+scripts/generate.mjs  writes src/icons/*, the entry points, svg/ and docs/preview.svg
+scripts/check.mjs     renders every icon in every style and checks every alias
+```
+
+```sh
+npm install
+npm test        # generate, build with tsup, then check
+```
+
+### Drawing rules
+
+- 24 × 24 canvas with a 2-unit margin. Only the Layered and Extrude offsets cross it.
+- 2-unit stroke, round ends and corners. Sharp swaps these for square ends and mitred corners.
+- Outer corner radius 2, inner radius 1. Keep at least 2 units between parallel strokes, so a 12 px render keeps 1 px of space.
+- Dots are circles of radius 1.
+- Every closed line glyph has a fill path inside its outline; Duotone, Tint and Layered draw from it.
+- Studio glyphs are built from rounded rectangles, circles and capsules. Detail is cut out, not drawn on.
+- Pixel glyphs fit a 12 × 12 grid of 2-unit cells.
+
+To add a glyph, add its masters to `masters/`, run `npm test` and open a pull request.
+
+## Licence
+
+To be decided by Mojo Layers before the first public release.

@@ -1,0 +1,57 @@
+{
+  "name": "@mojolayers/icons",
+  "version": "0.2.0",
+  "description": "ML Icons by Mojo Layers: one React icon set in nine styles, from quiet line icons to loud extruded ones.",
+  "keywords": ["icons", "react", "svg", "icon-library", "lucide", "font-awesome"],
+  "homepage": "https://icons.mojolayers.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mojo-Layers/ML-Icons.git"
+  },
+  "author": "Mojo Layers",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "import": "./dist/registry.js",
+      "require": "./dist/registry.cjs"
+    },
+    "./lucide": {
+      "types": "./dist/lucide.d.ts",
+      "import": "./dist/lucide.js",
+      "require": "./dist/lucide.cjs"
+    },
+    "./fontawesome": {
+      "types": "./dist/fontawesome.d.ts",
+      "import": "./dist/fontawesome.js",
+      "require": "./dist/fontawesome.cjs"
+    },
+    "./svg/*": "./svg/*"
+  },
+  "files": ["dist", "svg"],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "npm run generate && tsup",
+    "check": "node scripts/check.mjs",
+    "test": "npm run build && npm run check"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.1.0",
+    "typescript": "^5.5.4"
+  }
+}
