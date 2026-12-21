@@ -156,4 +156,4 @@ Bump `version` in `package.json`, push, then publish a GitHub release tagged `v<
 
 ## Licence
 
-To be decided by Mojo Layers before the first public release.
+[MIT](LICENSE) © Mojo Layers.
