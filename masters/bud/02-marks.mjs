@@ -8,12 +8,13 @@ const arrow = (shaft, ...tri) => [
   { l: shaft, lw: 2.6, f: P(...tri), fw: 1.8 },
   { l: shaft, lw: 3.4, f: P(...tri), fw: 2.6, gap: 0 }
 ];
-const dots = (pts, hot) => [
-  { l: pts.map(([x, y]) => `M${x} ${y}h.01`).join(''), lw: 3, a: `M${hot[0]} ${hot[1]}h.01`, aw: 3 },
-  { l: pts.map(([x, y]) => `M${x} ${y}h.01`).join(''), lw: 4.2, a: `M${hot[0]} ${hot[1]}h.01`, aw: 4.2, gap: 0 }
+const dots = (...pts) => [
+  { l: pts.map(([x, y]) => `M${x} ${y}h.01`).join(''), lw: 3 },
+  { l: pts.map(([x, y]) => `M${x} ${y}h.01`).join(''), lw: 4.2 }
 ];
 
 export default {
+  'arrow-up': arrow('M12 20.3V11.4', [6, 11.4], [18, 11.4], [12, 4.2]),
   'arrow-down': arrow('M12 3.7V12.6', [6, 12.6], [18, 12.6], [12, 19.8]),
   'arrow-left': arrow('M20.3 12H11.4', [11.4, 6], [11.4, 18], [4.2, 12]),
   'arrow-right': arrow('M3.7 12H12.6', [12.6, 6], [12.6, 18], [19.8, 12]),
@@ -27,7 +28,7 @@ export default {
   'chevron-left': line('M14.6 6L8.8 12L14.6 18'),
   'chevron-right': line('M9.4 6L15.2 12L9.4 18'),
   'chevron-up': line('M6 14.8L12 9L18 14.8'),
-  'chevrons-up-down': line('M7 14.8L12 19.6L17 14.8', 'M7 9.2L12 4.4L17 9.2'),
+  'chevrons-up-down': line('M7 14.8L12 19.6L17 14.8M7 9.2L12 4.4L17 9.2'),
   'corner-left-up': [
     { l: 'M9 9V14.6C9 17.6 11 19.6 14 19.6H20.4', f: P([3.6, 9.6], [9, 3.6], [14.4, 9.6]) },
     { l: 'M9 9V14.6C9 17.6 11 19.6 14 19.6H20.4', lw: 3.4, f: P([2.8, 10], [9, 2.8], [15.2, 10]), fw: 2, gap: 0 }
@@ -58,11 +59,11 @@ export default {
 
   check: line('M4.4 12.6L9.6 17.6L19.8 6.8', '', { lw: 3.6 }),
   x: line('M6.4 6.4L17.6 17.6M17.6 6.4L6.4 17.6', '', { lw: 3.4 }),
-  plus: line('M12 4.8V19.2', 'M4.8 12H19.2', { lw: 3.4, aw: 3.4, gap: 0 }),
+  plus: line('M12 4.8V19.2M4.8 12H19.2', '', { lw: 3.4 }),
   minus: line('M5 12H19', '', { lw: 3.6 }),
   menu: line('M4 6.4H20M4 12H20M4 17.6H16', ''),
-  'more-horizontal': dots([[5, 12], [19, 12]], [12, 12]),
-  'more-vertical': dots([[12, 5], [12, 19]], [12, 12]),
+  'more-horizontal': dots([5, 12], [12, 12], [19, 12]),
+  'more-vertical': dots([12, 5], [12, 12], [12, 19]),
   'grip-vertical': [
     { l: 'M9 5.4h.01M9 12h.01M9 18.6h.01M15 5.4h.01M15 12h.01M15 18.6h.01', lw: 2.8 },
     { l: 'M8.6 5.4h.01M8.6 12h.01M8.6 18.6h.01M15.4 5.4h.01M15.4 12h.01M15.4 18.6h.01', lw: 4 }
