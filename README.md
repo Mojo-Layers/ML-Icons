@@ -118,6 +118,15 @@ const Icon = resolveIcon(row.icon);           // 'AlertTriangle', 'faCabinetFili
 
 Every icon in every style is also a standalone file in [`svg/`](svg), for example `svg/line/shield-check.svg` or `svg/tile/shield-check.svg`. The ink is `currentColor` and the accent is `#FF5A36`; change either in your own copy.
 
+## Without React
+
+`@mojolayers/icons/paths` is the drawings as plain strings, one named export per icon: `[line, fill, solid]` on the 24 grid. Stroke `line` 2 wide with round caps and joins, fill `solid` as it is, and put `fill` in an accent colour behind `line` for the tint style. React is an optional peer dependency.
+
+```ts
+import { Search } from '@mojolayers/icons/paths';
+const [line] = Search;
+```
+
 ## Rust
 
 [`rust/ml_icons.rs`](rust/ml_icons.rs) has a static for every icon in the shape [Rune](https://github.com/anomalyco/rune)'s `Icon` takes (`name`, `view: 24.0`, an SVG `body` in `currentColor`). Copy the file into your crate.

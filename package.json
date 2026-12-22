@@ -42,7 +42,11 @@
       "import": "./dist/fontawesome.js",
       "require": "./dist/fontawesome.cjs"
     },
-    "./svg/*": "./svg/*"
+    "./svg/*": "./svg/*",
+    "./paths": {
+      "types": "./dist/paths.d.ts",
+      "import": "./dist/paths.js"
+    }
   },
   "files": [
     "dist",
@@ -70,5 +74,10 @@
     "tsup": "^8.1.0",
     "typescript": "^5.5.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }
