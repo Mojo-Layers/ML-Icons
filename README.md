@@ -99,7 +99,7 @@ import { faXmark as Close } from '@mojolayers/icons/fontawesome';
 <Close />
 ```
 
-Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 673 old names.
+Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 672 old names.
 
 ### Icon names stored as strings
 

@@ -119,6 +119,7 @@ enum MLIcon: String, CaseIterable, Sendable {
     case link = "ml.link"
     case list = "ml.list"
     case listChecks = "ml.list-checks"
+    case listPlus = "ml.list-plus"
     case lock = "ml.lock"
     case logOut = "ml.log-out"
     case mail = "ml.mail"
