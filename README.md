@@ -99,7 +99,7 @@ import { faXmark as Close } from '@mojolayers/icons/fontawesome';
 <Close />
 ```
 
-Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 582 old names.
+Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 673 old names.
 
 ### Icon names stored as strings
 
@@ -118,6 +118,40 @@ const Icon = resolveIcon(row.icon);           // 'AlertTriangle', 'faCabinetFili
 
 Every icon in every style is also a standalone file in [`svg/`](svg), for example `svg/line/shield-check.svg` or `svg/tile/shield-check.svg`. The ink is `currentColor` and the accent is `#FF5A36`; change either in your own copy.
 
+## Rust
+
+[`rust/ml_icons.rs`](rust/ml_icons.rs) has a static for every icon in the shape [Rune](https://github.com/anomalyco/rune)'s `Icon` takes (`name`, `view: 24.0`, an SVG `body` in `currentColor`). Copy the file into your crate.
+
+```rust
+mod ml_icons;
+
+icon(&ml_icons::SEARCH, 16.0).color(label)          // line
+icon(&ml_icons::INBOX_SOLID, 22.0).color(accent)    // solid, for the selected tab
+ml_icons::named("shield-check")                     // Option<&'static Icon>, by name
+```
+
+`NAME_FILL` is the inner shape of a line drawing. Draw it in an accent colour behind `NAME` to get the tint style. Solids are the Block drawing flattened to one path, so they need no mask support.
+
+## Swift
+
+[`swift/MLIcons.xcassets`](swift/MLIcons.xcassets) holds every icon as a custom SF Symbol, and [`swift/MLIcons.swift`](swift/MLIcons.swift) names them. Add both to your target.
+
+```swift
+MLIcon.search.image                       // line
+MLIcon.inbox.fillImage                    // solid, for the selected tab
+Label("New chat", ml: .compose)
+Tab("Chats", image: MLIcon.messages.filled) { ... }
+
+MLIcon.shieldCheck.image
+    .font(.title2.weight(.semibold))      // follows Dynamic Type and font weight
+    .symbolRenderingMode(.palette)
+    .foregroundStyle(.primary, accent)    // the accent part is the secondary layer
+```
+
+The line symbols have Ultralight, Regular and Black masters, so every weight is interpolated, and two layers: the part that does the job is secondary under `.hierarchical` and `.palette`. Solid symbols keep one shape at every weight.
+
+Both exports are written by `scripts/native.mjs` as part of `npm run build`. Commit them.
+
 ## How it is built
 
 ```
@@ -128,6 +162,7 @@ masters/batches/      the source drawings, one file per batch
 masters/aliases.json  old Lucide and Font Awesome names → ML names
 scripts/generate.mjs  writes src/icons/* and the entry points
 scripts/svg.mjs       writes svg/ and docs/preview.svg from the built components
+scripts/native.mjs    writes rust/ml_icons.rs and swift/ from the masters
 scripts/check.mjs     renders every icon in every style and checks every alias
 ```
 

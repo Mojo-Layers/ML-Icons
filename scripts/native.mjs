@@ -1,0 +1,261 @@
+// Writes the native exports from the masters: rust/ml_icons.rs (for Rust UIs that draw SVG bodies,
+// such as Rune) and swift/ (custom SF Symbol templates in an asset catalogue, with a Swift index).
+// Runs at the end of `npm run build`.
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import svgpath from 'svgpath';
+import CanvasKitInit from 'canvaskit-wasm';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+const core = read('masters/core.json');
+const studio = read('masters/studio.json');
+const names = Object.keys(core).sort();
+const ck = await CanvasKitInit();
+
+const n2 = (v) => String(Math.round(v * 100) / 100);
+
+// ---------- Solid: the Block drawing flattened to one filled path (no masks) ----------
+const path = (d) => ck.Path.MakeFromSVGString(d) ?? (() => { throw new Error(`Bad path: ${d}`); })();
+const stroked = (d, width) => path(d).stroke({ width, cap: ck.StrokeCap.Round, join: ck.StrokeJoin.Round, precision: 4 });
+
+/**
+ * Path operations leave contours that do not overlap but may rely on even-odd filling. SF Symbols
+ * fill nonzero, so turn each contour by how deeply it is nested: outlines one way, holes the other.
+ */
+function winding(d) {
+  const contours = [];
+  let cur, pt;
+  for (const s of svgpath(d).abs().unarc().unshort().segments) {
+    const c = s[0];
+    if (c === 'M') { pt = [s[1], s[2]]; cur = { start: pt, segs: [] }; contours.push(cur); continue; }
+    if (c === 'Z') continue;
+    const nums = c === 'H' ? [s[1], pt[1]] : c === 'V' ? [pt[0], s[1]] : s.slice(1);
+    const points = [];
+    for (let i = 0; i < nums.length; i += 2) points.push([nums[i], nums[i + 1]]);
+    cur.segs.push({ c: c === 'H' || c === 'V' ? 'L' : c, from: pt, points });
+    pt = points.at(-1);
+  }
+  const at = ([x, y]) => `${n2(x)} ${n2(y)}`;
+  const forward = (k) => `M${at(k.start)}` + k.segs.map((g) => g.c + g.points.map(at).join(' ')).join('') + 'Z';
+  const backward = (k) => `M${at(k.segs.at(-1).points.at(-1))}` + [...k.segs].reverse().map((g) => g.c + [...g.points.slice(0, -1).reverse(), g.from].map(at).join(' ')).join('') + 'Z';
+  const real = contours.filter((k) => k.segs.length);
+  const shapes = real.map((k) => path(forward(k)));
+  return real.map((k, i) => {
+    // A point just inside one edge, so contours that touch are not miscounted.
+    const g = k.segs[0], end = g.points.at(-1);
+    const probe = g.c === 'L' ? [(g.from[0] + end[0]) / 2, (g.from[1] + end[1]) / 2] : g.from;
+    const depth = shapes.filter((q, j) => j !== i && q.contains(...probe)).length;
+    const all = [k.start, ...k.segs.flatMap((s) => s.points)];
+    const area = all.reduce((sum, [x, y], j) => { const [u, v] = all[(j + 1) % all.length]; return sum + x * v - u * y; }, 0);
+    return (area > 0) === (depth % 2 === 0) ? forward(k) : backward(k);
+  }).join('');
+}
+
+/**
+ * The solid drawing: the Block drawing with its cut-outs removed, as one path with no masks.
+ * The accent part is set into it behind a thin gap, so it still reads in one colour.
+ */
+export function solidPath(name) {
+  const g = studio[name];
+  const out = path(g.s);
+  const cut = (p) => { if (p && !out.op(p, ck.PathOp.Difference)) throw new Error(`${name}: could not cut`); };
+  if (g.kf) cut(path(g.kf));
+  if (g.k) cut(stroked(g.k, 1.8));
+  if (g.a) {
+    const accent = path(g.a);
+    // How much of the accent is painted straight onto ink, and how big it is.
+    const [x0, y0, x1, y1] = accent.computeTightBounds();
+    let inside = 0, inked = 0;
+    for (let x = x0 + 0.1; x < x1; x += 0.25)
+      for (let y = y0 + 0.1; y < y1; y += 0.25)
+        if (accent.contains(x, y)) { inside++; if (out.contains(x, y)) inked++; }
+    if (inked > inside * 0.9) {
+      // It would vanish in one colour: knock a small part out, ring a large one.
+      if ((x1 - x0) * (y1 - y0) < 30) cut(accent);
+      else {
+        const halo = stroked(g.a, 2.2);
+        halo.op(accent, ck.PathOp.Union);
+        cut(halo);
+        out.op(accent, ck.PathOp.Union);
+      }
+    } else if (!out.op(accent, ck.PathOp.Union)) throw new Error(`${name}: could not add the accent`);
+  }
+  return winding(out.toSVGString());
+}
+// ---------- Line: the stroke drawn as overlapping capsules ----------
+// Every weight of an SF Symbol must have the same points in the same order, which a general
+// stroker does not promise. A chain of capsules does, and fills to the same round stroke.
+function subpaths(d) {
+  const out = [];
+  let cur, pt = [0, 0], start = [0, 0];
+  const curve = (at) => {
+    // Chord count from how far the curve turns, so it is the same for every stroke width.
+    const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const s = [0, 0.02, 0.5, 0.52, 0.98, 1].map(at);
+    const turn = (a, b) => Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+    const bend = turn(dir(s[0], s[1]), dir(s[2], s[3])) + turn(dir(s[2], s[3]), dir(s[4], s[5]));
+    const n = Math.max(1, Math.min(12, Math.ceil(bend / (Math.PI / 12))));
+    for (let i = 1; i <= n; i++) cur.push(at(i / n));
+  };
+  svgpath(d).abs().unarc().unshort().segments.forEach((s) => {
+    const c = s[0];
+    if (c === 'M') { cur = [[s[1], s[2]]]; out.push(cur); pt = start = [s[1], s[2]]; return; }
+    let to;
+    if (c === 'C') {
+      const p = pt, [, a, b, e, f, x, y] = s;
+      to = [x, y];
+      curve((t) => { const u = 1 - t; return [u ** 3 * p[0] + 3 * u * u * t * a + 3 * u * t * t * e + t ** 3 * x, u ** 3 * p[1] + 3 * u * u * t * b + 3 * u * t * t * f + t ** 3 * y]; });
+    } else if (c === 'Q') {
+      const p = pt, [, a, b, x, y] = s;
+      to = [x, y];
+      curve((t) => { const u = 1 - t; return [u * u * p[0] + 2 * u * t * a + t * t * x, u * u * p[1] + 2 * u * t * b + t * t * y]; });
+    } else {
+      to = c === 'L' ? [s[1], s[2]] : c === 'H' ? [s[1], pt[1]] : c === 'V' ? [pt[0], s[1]] : start;
+      if (c !== 'Z' || Math.hypot(to[0] - pt[0], to[1] - pt[1]) > 0.01) cur.push(to);
+    }
+    pt = to;
+    if (c === 'Z') cur = [start];
+  });
+  return out.filter((l) => l.length > 1);
+}
+
+function capsule([ax, ay], [bx, by], r, X, Y) {
+  const len = Math.hypot(bx - ax, by - ay);
+  const [dx, dy] = len < 0.02 ? [1, 0] : [(bx - ax) / len, (by - ay) / len];
+  const nx = -dy, ny = dx, k = 0.5523;
+  const at = (x, y) => `${n2(X(x))} ${n2(Y(y))}`;
+  /** A half circle around c, from side u through forward v to side -u, as two cubics. */
+  const half = (cx, cy, ux, uy, vx, vy) =>
+    `C${at(cx + r * (ux + k * vx), cy + r * (uy + k * vy))} ${at(cx + r * (vx + k * ux), cy + r * (vy + k * uy))} ${at(cx + r * vx, cy + r * vy)}` +
+    `C${at(cx + r * (vx - k * ux), cy + r * (vy - k * uy))} ${at(cx + r * (-ux + k * vx), cy + r * (-uy + k * vy))} ${at(cx - r * ux, cy - r * uy)}`;
+  return `M${at(ax + r * nx, ay + r * ny)}L${at(bx + r * nx, by + r * ny)}${half(bx, by, nx, ny, dx, dy)}L${at(ax - r * nx, ay - r * ny)}${half(ax, ay, -nx, -ny, -dx, -dy)}Z`;
+}
+
+/**
+ * Which whole lines of an icon belong to its accent part, the one that does the job: those lying
+ * on the solid drawing's accent. Returns [primary, secondary] lists of point runs.
+ */
+export function layers(name) {
+  const lines = subpaths(core[name][0]);
+  const a = studio[name].a;
+  if (!a) return [lines, []];
+  const zone = stroked(a, 2.6);
+  zone.op(path(a), ck.PathOp.Union);
+  const on = (l) => {
+    const pts = l.slice(1).flatMap((q, i) => [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => [l[i][0] + (q[0] - l[i][0]) * t, l[i][1] + (q[1] - l[i][1]) * t]));
+    return pts.filter(([x, y]) => zone.contains(x, y)).length / pts.length > 0.85;
+  };
+  const accent = lines.filter(on);
+  if (!accent.length || accent.length === lines.length) return [lines, []];
+  return [lines.filter((l) => !accent.includes(l)), accent];
+}
+
+// ---------- Rust ----------
+const constant = (n) => n.toUpperCase().replaceAll('-', '_');
+const lineBody = (d) => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g>`;
+const filled = (d) => `<path fill="currentColor" d="${d}"/>`;
+
+function rust() {
+  const solids = Object.fromEntries(names.map((n) => [n, solidPath(n)]));
+  const one = (id, name, body) => `pub static ${id}: Icon = Icon { name: "${name}", view: 24.0, body: r#"${body}"# };\n`;
+  let out =
+    '// Generated by ML Icons (scripts/native.mjs). Do not edit by hand.\n' +
+    '//\n// NAME is the line drawing, NAME_SOLID the solid one (selected states), NAME_FILL the inner shape\n' +
+    '// of the line drawing, for laying an accent colour behind it (the tint style).\n\n' +
+    '#![allow(dead_code)]\n#![rustfmt::skip]\n\nuse rune::Icon;\n\n';
+  for (const n of names) {
+    const [d, f] = core[n];
+    out += one(constant(n), `ml-${n}`, lineBody(d)) + one(`${constant(n)}_SOLID`, `ml-${n}-solid`, filled(solids[n]));
+    if (f) out += one(`${constant(n)}_FILL`, `ml-${n}-fill`, filled(f));
+  }
+  for (const [fn, suffix, doc] of [['named', '', 'The line drawing'], ['solid', '_SOLID', 'The solid drawing']]) {
+    out += `\n/// ${doc} for an ML Icons name such as "shield-check".\npub fn ${fn}(name: &str) -> Option<&'static Icon> {\n    Some(match name {\n`;
+    out += names.map((n) => `        "${n}" => &${constant(n)}${suffix},\n`).join('');
+    out += '        _ => return None,\n    })\n}\n';
+  }
+  mkdirSync(join(root, 'rust'), { recursive: true });
+  writeFileSync(join(root, 'rust/ml_icons.rs'), out);
+  return solids;
+}
+
+// ---------- SF Symbols ----------
+// Template units: the small scale's cap height is 70.459. A 24-unit ML icon is 4.3 template units
+// per unit, centred on the middle of the cap height, so 2 units of stroke weigh like SF Regular.
+const SCALE = 4.3, CAP = 70.459, MARGIN = 1;
+const BASE = { S: 696, M: 1126, L: 1556 };
+const WEIGHTS = { Ultralight: [559, 0.7], Regular: [1449, 2], Black: [2933, 3.5] };
+
+function template(name, layersFor) {
+  const X = (x0) => (x) => x0 + (x - MARGIN) * SCALE;
+  const Y = (y) => BASE.S - CAP / 2 + (y - 12) * SCALE;
+  let guides = '';
+  for (const [s, y] of Object.entries(BASE)) {
+    guides += `<line id="Baseline-${s}" x1="263" x2="3036" y1="${y}" y2="${y}" stroke="#27AAE1" stroke-width="0.5"/>`;
+    guides += `<line id="Capline-${s}" x1="263" x2="3036" y1="${n2(y - CAP)}" y2="${n2(y - CAP)}" stroke="#27AAE1" stroke-width="0.5"/>`;
+  }
+  let symbols = '';
+  for (const [weight, [x0, width]] of Object.entries(WEIGHTS)) {
+    const right = x0 + (24 - 2 * MARGIN) * SCALE;
+    for (const [side, x] of [['left', x0], ['right', right]])
+      guides += `<line id="${side}-margin-${weight}-S" x1="${n2(x)}" x2="${n2(x)}" y1="600.785" y2="720.121" stroke="#00AEEF" stroke-width="0.5"/>`;
+    const parts = layersFor(width, X(x0), Y);
+    symbols += `<g id="${weight}-S">` + parts.map((d, i) =>
+      `<path class="monochrome-${i} multicolor-${i}:tintColor hierarchical-${i}:${i ? 'secondary' : 'primary'} SFSymbolsPreviewWireframe" d="${d}"/>`
+    ).join('') + '</g>';
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!--Generated by ML Icons (scripts/native.mjs): ${name}-->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+<g id="Notes"><text id="template-version" transform="matrix(1 0 0 1 3036 1933)" style="text-anchor:end">Template v.3.0</text></g>
+<g id="Guides">${guides}</g>
+<g id="Symbols">${symbols}</g>
+</svg>
+`;
+}
+
+const lineTemplate = (name) => {
+  const parts = layers(name).filter((l) => l.length);
+  return template(name, (width, X, Y) =>
+    parts.map((lines) => lines.map((l) => l.slice(1).map((q, i) => capsule(l[i], q, width / 2, X, Y)).join('')).join('')));
+};
+/** Solid symbols keep one shape at every weight. */
+const solidTemplate = (name, d) =>
+  template(name, (_w, X, Y) => [svgpath(d).abs().unarc().scale(SCALE).translate(X(0), Y(0)).round(2).toString()]);
+
+function swift(solids) {
+  const dir = join(root, 'swift/MLIcons.xcassets');
+  rmSync(dir, { recursive: true, force: true });
+  const info = { author: 'xcode', version: 1 };
+  const json = (p, v) => writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
+  mkdirSync(dir, { recursive: true });
+  json(join(dir, 'Contents.json'), { info });
+  const set = (asset, svg) => {
+    const d = join(dir, `${asset}.symbolset`);
+    mkdirSync(d);
+    json(join(d, 'Contents.json'), { info, symbols: [{ filename: `${asset}.svg`, idiom: 'universal' }] });
+    writeFileSync(join(d, `${asset}.svg`), svg);
+  };
+  for (const n of names) {
+    set(`ml.${n}`, lineTemplate(n));
+    set(`ml.${n}.fill`, solidTemplate(n, solids[n]));
+  }
+  const camel = (n) => n.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const word = (n) => (['repeat', 'switch', 'case', 'default', 'import', 'return', 'public', 'private'].includes(n) ? `\`${n}\`` : n);
+  writeFileSync(join(root, 'swift/MLIcons.swift'),
+    '// Generated by ML Icons (scripts/native.mjs). Do not edit by hand.\nimport SwiftUI\n\n' +
+    '/// Every ML Icons glyph as a custom symbol in MLIcons.xcassets. The raw value is the asset\n' +
+    '/// name, so it also works where a symbol name is expected: `Image(MLIcon.search.rawValue)`.\n' +
+    'enum MLIcon: String, CaseIterable, Sendable {\n' +
+    names.map((n) => `    case ${word(camel(n))} = "ml.${n}"\n`).join('') +
+    '\n    /// The solid drawing, for selected states.\n    var filled: String { rawValue + ".fill" }\n' +
+    '    var image: Image { Image(rawValue) }\n    var fillImage: Image { Image(filled) }\n}\n\n' +
+    'extension Label where Title == Text, Icon == Image {\n' +
+    '    init(_ title: LocalizedStringKey, ml icon: MLIcon) { self.init(title, image: icon.rawValue) }\n' +
+    '    @_disfavoredOverload\n    init<S: StringProtocol>(_ title: S, ml icon: MLIcon) { self.init(title, image: icon.rawValue) }\n}\n\n' +
+    'extension Image {\n    init(ml icon: MLIcon) { self.init(icon.rawValue) }\n}\n');
+}
+
+swift(rust());
+console.log(`Native: ${names.length} icons to rust/ml_icons.rs and swift/MLIcons.xcassets.`);
