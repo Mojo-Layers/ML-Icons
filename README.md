@@ -132,6 +132,7 @@ const [line] = Search;
 [`rust/ml_icons.rs`](rust/ml_icons.rs) has a static for every icon in the shape [Rune](https://github.com/anomalyco/rune)'s `Icon` takes (`name`, `view: 24.0`, an SVG `body` in `currentColor`). Copy the file into your crate.
 
 ```rust
+#[rustfmt::skip]
 mod ml_icons;
 
 icon(&ml_icons::SEARCH, 16.0).color(label)          // line

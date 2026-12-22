@@ -4,7 +4,6 @@
 // of the line drawing, for laying an accent colour behind it (the tint style).
 
 #![allow(dead_code)]
-#![rustfmt::skip]
 
 use rune::Icon;
 
