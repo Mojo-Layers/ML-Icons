@@ -229,8 +229,8 @@ enum MLIcon: String, CaseIterable, Sendable {
 
     /// The solid drawing, for selected states.
     var filled: String { rawValue + ".fill" }
-    var image: Image { Image(rawValue) }
-    var fillImage: Image { Image(filled) }
+    var image: Image { Image(decorative: rawValue) }
+    var fillImage: Image { Image(decorative: filled) }
 }
 
 extension Label where Title == Text, Icon == Image {
@@ -240,5 +240,7 @@ extension Label where Title == Text, Icon == Image {
 }
 
 extension Image {
-    init(ml icon: MLIcon) { self.init(icon.rawValue) }
+    /// A custom symbol has no spoken name of its own (SwiftUI would read the asset name), so this one is silent:
+    /// give the button or view around it an `accessibilityLabel`.
+    init(ml icon: MLIcon) { self.init(decorative: icon.rawValue) }
 }

@@ -159,6 +159,8 @@ MLIcon.shieldCheck.image
 
 The line symbols have Ultralight, Regular and Black masters, so every weight is interpolated, and two layers: the part that does the job is secondary under `.hierarchical` and `.palette`. Solid symbols keep one shape at every weight.
 
+The images are decorative (a custom symbol has no spoken name), so give an icon-only button its own `accessibilityLabel`.
+
 Both exports are written by `scripts/native.mjs` as part of `npm run build`. Commit them.
 
 ## How it is built

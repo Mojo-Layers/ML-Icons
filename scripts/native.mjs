@@ -250,11 +250,13 @@ function swift(solids) {
     'enum MLIcon: String, CaseIterable, Sendable {\n' +
     names.map((n) => `    case ${word(camel(n))} = "ml.${n}"\n`).join('') +
     '\n    /// The solid drawing, for selected states.\n    var filled: String { rawValue + ".fill" }\n' +
-    '    var image: Image { Image(rawValue) }\n    var fillImage: Image { Image(filled) }\n}\n\n' +
+    '    var image: Image { Image(decorative: rawValue) }\n    var fillImage: Image { Image(decorative: filled) }\n}\n\n' +
     'extension Label where Title == Text, Icon == Image {\n' +
     '    init(_ title: LocalizedStringKey, ml icon: MLIcon) { self.init(title, image: icon.rawValue) }\n' +
     '    @_disfavoredOverload\n    init<S: StringProtocol>(_ title: S, ml icon: MLIcon) { self.init(title, image: icon.rawValue) }\n}\n\n' +
-    'extension Image {\n    init(ml icon: MLIcon) { self.init(icon.rawValue) }\n}\n');
+    'extension Image {\n    /// A custom symbol has no spoken name of its own (SwiftUI would read the asset name), so this one is silent:\n' +
+    '    /// give the button or view around it an `accessibilityLabel`.\n' +
+    '    init(ml icon: MLIcon) { self.init(decorative: icon.rawValue) }\n}\n');
 }
 
 const solids = rust();
