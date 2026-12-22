@@ -1,10 +1,35 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-23",
+    "styles": [
+      "bowline",
+      "softcut"
+    ],
+    "icons": [
+      "messages",
+      "folder",
+      "file-layout",
+      "agent",
+      "helpers",
+      "compose",
+      "arrow-up",
+      "mic",
+      "brain",
+      "code",
+      "settings",
+      "plug",
+      "thought",
+      "bell"
+    ],
+    "note": "Bowline and Soft Cut, the Bud family: tight corners on the left, a full bowl on the right."
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-23",
     "icons": [
-      "sprout",
-      "sprouts",
+      "agent",
+      "helpers",
       "compose",
       "messages",
       "message-question",

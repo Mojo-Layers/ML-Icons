@@ -6,18 +6,20 @@ export type CoreVariant = 'line' | 'sharp' | 'duotone' | 'tint' | 'layered';
 export type StudioVariant = 'block' | 'extrude' | 'pixel' | 'tile';
 /** Styles with their own material: beads of plastic, pen strokes, facets, clay, glass and vinyl. */
 export type WorkshopVariant = 'print' | 'sketch' | 'facet' | 'clay' | 'glass' | 'sticker';
-export type IconVariant = CoreVariant | StudioVariant | WorkshopVariant;
+/** The Bud family, after Dibble's mascot: tight corners on the left, a full bowl on the right. */
+export type BudVariant = 'bowline' | 'softcut';
+export type IconVariant = CoreVariant | StudioVariant | WorkshopVariant | BudVariant;
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref' | 'color' | 'strokeWidth'> {
   /** Width and height. A number is read as pixels. Defaults to 24. */
   size?: number | string;
-  /** One of the fifteen styles. Defaults to `line`. */
+  /** One of the seventeen styles. Defaults to `line`. */
   variant?: IconVariant;
   /** Stroke weight for the core styles, on the 24-unit grid. Defaults to `var(--ml-stroke, 2)`. */
   strokeWidth?: number | string;
   /** Ink colour. Defaults to `currentColor`. */
   color?: string;
-  /** Accent colour for tint, layered and every studio and workshop style. Defaults to `var(--ml-accent, #FF5A36)`. */
+  /** Accent colour for tint, layered and every studio, workshop and Bud style. Defaults to `var(--ml-accent, #FF5A36)`. */
   accent?: string;
   /** Accessible name. Without it the icon is decorative and hidden from screen readers. */
   title?: string;
@@ -48,4 +50,8 @@ export interface GlyphData {
   print?: readonly [string, string];
   /** Sketch: pen strokes, hatching. */
   sketch?: readonly [string, string];
+  /** Bowline: ink shape, accent shape, both filled. */
+  bowline?: readonly [string, string];
+  /** Soft Cut: ink shape, accent shape, both filled. */
+  softcut?: readonly [string, string];
 }

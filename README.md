@@ -1,10 +1,10 @@
 # ML Icons
 
-**One React icon set, fifteen styles.** Quiet line icons for a busy product dashboard, clay, glass and 3D-printed ones for a homepage, all from one package and one set of names. New icons land every week, and a new style every six months.
+**One React icon set, seventeen styles.** Quiet line icons for a busy product dashboard, clay, glass and 3D-printed ones for a homepage, all from one package and one set of names. New icons land every week, and a new style every six months.
 
 Made by [Mojo Layers](https://mojolayers.com) · [icons.mojolayers.com](https://icons.mojolayers.com)
 
-![All fifteen styles of ML Icons](docs/preview.svg)
+![All seventeen styles of ML Icons](docs/preview.svg)
 
 ## Install
 
@@ -26,7 +26,7 @@ import { ShieldCheck, Spinner } from '@mojolayers/icons';
 <Spinner className="size-4 animate-spin" />
 ```
 
-Every icon is a named export, so bundlers only ship the icons you import. A single icon adds about 3 KB gzipped, with all fifteen styles in it.
+Every icon is a named export, so bundlers only ship the icons you import. A single icon adds about 3 KB gzipped, with all seventeen styles in it.
 
 ## Styles
 
@@ -47,6 +47,8 @@ Every icon is a named export, so bundlers only ship the icons you import. A sing
 | Workshop | `clay` | Soft rounded lumps, lit from the top left | Onboarding, consumer apps |
 | Workshop | `glass` | A see-through pane with a sheen and a bright edge | Landing pages, widgets |
 | Workshop | `sticker` | A die-cut shape with a white edge and a shadow | Badges, social, merch |
+| Bud | `bowline` | A rounded 2.2 line bent like Bud, Dibble's mascot: tight corners on the left, a full bowl on the right, one solid accent part | Friendly product UI, agent apps |
+| Bud | `softcut` | Chunky solid pieces cut from the same outline, ink and accent, detail cut out | Tab bars, selected states, mascot brands |
 
 Every icon comes in every style.
 
@@ -55,10 +57,10 @@ Every icon comes in every style.
 | Prop | Default | Notes |
 | --- | --- | --- |
 | `size` | `24` | Number (px) or any CSS length. Tailwind `size-*` classes work too. |
-| `variant` | `'line'` | One of the fifteen styles above. |
+| `variant` | `'line'` | One of the seventeen styles above. |
 | `strokeWidth` | `var(--ml-stroke, 2)` | Core styles only, in 24-grid units. `layered` uses 2.25. |
 | `color` | `currentColor` | The ink. Text colour classes such as `text-primary` just work. |
-| `accent` | `var(--ml-accent, #FF5A36)` | Fill for `tint`, `layered` and every studio and workshop style. For `facet`, `clay`, `glass` and `sticker` it is the body, and `color` is the detail. For `tile` it is the tile colour. For `extrude` it is the face, and `color` is the side. |
+| `accent` | `var(--ml-accent, #FF5A36)` | Fill for `tint`, `layered` and every studio, workshop and Bud style. For `facet`, `clay`, `glass` and `sticker` it is the body, and `color` is the detail. For `tile` it is the tile colour. For `extrude` it is the face, and `color` is the side. |
 | `title` | none | Gives the icon a name for screen readers. Without it the icon is `aria-hidden`. |
 | `ref`, `className`, `style`, other SVG props | | Passed through to the `<svg>`. |
 
@@ -127,6 +129,8 @@ import { Search } from '@mojolayers/icons/paths';
 const [line] = Search;
 ```
 
+The Bud family has its own exports, `@mojolayers/icons/paths/softcut` and `/paths/bowline`: each icon is `[ink, accent]`, two filled paths, the second drawn over the first. For a selected state, give the ink your accent and the accent part a paler shade of it.
+
 ## Rust
 
 [`rust/ml_icons.rs`](rust/ml_icons.rs) has a static for every icon in the shape [Rune](https://github.com/anomalyco/rune)'s `Icon` takes (`name`, `view: 24.0`, an SVG `body` in `currentColor`). Copy the file into your crate.
@@ -139,6 +143,8 @@ icon(&ml_icons::SEARCH, 16.0).color(label)          // line
 icon(&ml_icons::INBOX_SOLID, 22.0).color(accent)    // solid, for the selected tab
 ml_icons::named("shield-check")                     // Option<&'static Icon>, by name
 ```
+
+The Bud family comes as two layers, `NAME_SOFTCUT` and `NAME_SOFTCUT_ACCENT` (the same for `BOWLINE`), since an `Icon` is painted in one colour; `ml_icons::softcut("inbox")` returns both.
 
 `NAME_FILL` is the inner shape of a line drawing. Draw it in an accent colour behind `NAME` to get the tint style. Solids are the Block drawing flattened to one path, so they need no mask support.
 
@@ -158,6 +164,8 @@ MLIcon.shieldCheck.image
     .foregroundStyle(.primary, accent)    // the accent part is the secondary layer
 ```
 
+`MLIcon.inbox.softcutImage` and `.bowlineImage` are the Bud family: two layers, ink then accent, for `.symbolRenderingMode(.palette)`. They keep one shape at every weight.
+
 The line symbols have Ultralight, Regular and Black masters, so every weight is interpolated, and two layers: the part that does the job is secondary under `.hierarchical` and `.palette`. Solid symbols keep one shape at every weight.
 
 The images are decorative (a custom symbol has no spoken name), so give an icon-only button its own `accessibilityLabel`.
@@ -170,6 +178,8 @@ Both exports are written by `scripts/native.mjs` as part of `npm run build`. Com
 masters/core.json     one stroke path + one fill path per glyph (24 grid)
 masters/studio.json   solid shape, cut-outs, accent part and pixel cells per glyph
 masters/baked.json    Print beads and Sketch strokes, worked out by npm run draw
+masters/bud/          Bowline and Soft Cut drawings, a pair per glyph
+masters/bud.json      the same, flattened to ink and accent by npm run draw
 masters/batches/      the source drawings, one file per batch
 masters/aliases.json  old Lucide and Font Awesome names → ML names
 scripts/generate.mjs  writes src/icons/* and the entry points
@@ -192,6 +202,7 @@ npm test        # generate, build with tsup, then check
 - Every closed line glyph has a fill path inside its outline; Duotone, Tint and Layered draw from it.
 - Studio glyphs are built from rounded rectangles, circles and capsules. Detail is cut out, not drawn on.
 - Pixel glyphs fit a 12 × 12 grid of 2-unit cells.
+- Bud glyphs bend like the mascot (`D()` in `scripts/bud.mjs`): tight corners on the left, a full bowl on the right. Bowline strokes are 2.2 wide; Soft Cut is solid, with cut-outs at least 1.7 wide.
 
 To add an icon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

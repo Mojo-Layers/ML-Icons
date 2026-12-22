@@ -29,7 +29,8 @@ export function sheet(names, { cell = 56, styles = variants, bg = '#F2F0EA' } = 
     line: ['#09080F'], sharp: ['#09080F'], duotone: ['#1F3A8A'], tint: ['#09080F', '#FF5A36'], layered: ['#09080F', '#8B7CFF'],
     block: ['#09080F', '#FF5A36'], extrude: ['#3A2C86', '#8B7CFF'], pixel: ['#09080F', '#E5484D'], tile: ['#FFFFFF', '#3E63DD'],
     print: ['#09080F', '#FF5A36'], sketch: ['#1B1A22', '#3E9BFF'], facet: ['#2B1E6B', '#8B7CFF'], clay: ['#3A2C86', '#FF8FB8'],
-    glass: ['#123A5C', '#2E9BFF'], sticker: ['#09080F', '#C6F432']
+    glass: ['#123A5C', '#2E9BFF'], sticker: ['#09080F', '#C6F432'],
+    bowline: ['#221B33', '#6E5FF0'], softcut: ['#221B33', '#6E5FF0']
   };
   const w = 100 + names.length * cell, h = 32 + styles.length * cell;
   let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" rx="16" fill="${bg}"/>`;

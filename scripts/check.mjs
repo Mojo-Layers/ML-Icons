@@ -49,8 +49,8 @@ for (const n of releases[0].icons) if (!iconNames.includes(n)) fail.push(`releas
 const rust = readFileSync(new URL('../rust/ml_icons.rs', import.meta.url), 'utf8');
 for (const n of iconNames) {
   const id = n.toUpperCase().replaceAll('-', '_');
-  for (const s of [id, `${id}_SOLID`]) if (!rust.includes(`pub static ${s}: Icon`)) fail.push(`rust: no ${s}`);
-  for (const asset of [`ml.${n}`, `ml.${n}.fill`]) {
+  for (const s of [id, `${id}_SOLID`, `${id}_SOFTCUT`, `${id}_SOFTCUT_ACCENT`, `${id}_BOWLINE`, `${id}_BOWLINE_ACCENT`]) if (!rust.includes(`pub static ${s}: Icon`)) fail.push(`rust: no ${s}`);
+  for (const asset of [`ml.${n}`, `ml.${n}.fill`, `ml.${n}.softcut`, `ml.${n}.bowline`]) {
     const svg = new URL(`../swift/MLIcons.xcassets/${asset}.symbolset/${asset}.svg`, import.meta.url);
     if (!existsSync(svg)) { fail.push(`swift: no ${asset}`); continue; }
     const text = readFileSync(svg, 'utf8');

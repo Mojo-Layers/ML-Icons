@@ -1,7 +1,7 @@
 {
   "name": "@mojolayers/icons",
-  "version": "0.4.0",
-  "description": "ML Icons by Mojo Layers: one React icon set in fifteen styles, from quiet line icons to clay, glass and 3D-printed ones.",
+  "version": "0.5.0",
+  "description": "ML Icons by Mojo Layers: one React icon set in seventeen styles, from quiet line icons to clay, glass and 3D-printed ones.",
   "keywords": [
     "icons",
     "react",
@@ -43,6 +43,14 @@
       "require": "./dist/fontawesome.cjs"
     },
     "./svg/*": "./svg/*",
+    "./paths/softcut": {
+      "types": "./dist/paths-softcut.d.ts",
+      "import": "./dist/paths-softcut.js"
+    },
+    "./paths/bowline": {
+      "types": "./dist/paths-bowline.d.ts",
+      "import": "./dist/paths-bowline.js"
+    },
     "./paths": {
       "types": "./dist/paths.d.ts",
       "import": "./dist/paths.js"

@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import svgpath from 'svgpath';
 import { Px } from './shapes.mjs';
+import { flatten as cut } from './bud.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = (n) => join(root, 'masters', n);
@@ -98,3 +99,16 @@ const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[
 const save = (n, o) => writeFileSync(file(n), '{\n' + Object.entries(sorted(o)).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 save('core.json', core); save('studio.json', studio); save('baked.json', baked);
 console.log(`${Object.keys(core).length} icons, ${Object.keys(studio).length} with solid and pixel masters.`);
+
+// The Bud family: its own drawings, a pair per icon in masters/bud, flattened to ink and accent.
+const bud = {};
+for (const b of readdirSync(file('bud')).filter((n) => n.endsWith('.mjs')).sort()) {
+  const { default: batch } = await import(pathToFileURL(join(file('bud'), b)));
+  for (const [name, [bowline, softcut]] of Object.entries(batch)) {
+    if (!core[name]) throw new Error(`Bud drawing "${name}" (${b}) has no line master.`);
+    if (bud[name]) throw new Error(`"${name}" is drawn twice in masters/bud.`);
+    bud[name] = { b: cut(bowline, 'bowline'), s: cut(softcut, 'softcut') };
+  }
+}
+save('bud.json', bud);
+console.log(`${Object.keys(bud).length} icons in Bowline and Soft Cut.`);

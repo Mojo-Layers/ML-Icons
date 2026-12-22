@@ -5,6 +5,7 @@ import SwiftUI
 /// name, so it also works where a symbol name is expected: `Image(MLIcon.search.rawValue)`.
 enum MLIcon: String, CaseIterable, Sendable {
     case activity = "ml.activity"
+    case agent = "ml.agent"
     case alignLeft = "ml.align-left"
     case appWindow = "ml.app-window"
     case archive = "ml.archive"
@@ -104,6 +105,7 @@ enum MLIcon: String, CaseIterable, Sendable {
     case hand = "ml.hand"
     case handshake = "ml.handshake"
     case heart = "ml.heart"
+    case helpers = "ml.helpers"
     case history = "ml.history"
     case home = "ml.home"
     case image = "ml.image"
@@ -190,8 +192,6 @@ enum MLIcon: String, CaseIterable, Sendable {
     case smartphone = "ml.smartphone"
     case sparkles = "ml.sparkles"
     case spinner = "ml.spinner"
-    case sprout = "ml.sprout"
-    case sprouts = "ml.sprouts"
     case square = "ml.square"
     case squareCheck = "ml.square-check"
     case star = "ml.star"
@@ -229,6 +229,12 @@ enum MLIcon: String, CaseIterable, Sendable {
 
     /// The solid drawing, for selected states.
     var filled: String { rawValue + ".fill" }
+    /// Soft Cut, from the Bud family: two layers, for `.symbolRenderingMode(.palette)`.
+    var softcut: String { rawValue + ".softcut" }
+    var softcutImage: Image { Image(decorative: softcut) }
+    /// Bowline, from the Bud family.
+    var bowline: String { rawValue + ".bowline" }
+    var bowlineImage: Image { Image(decorative: bowline) }
     var image: Image { Image(decorative: rawValue) }
     var fillImage: Image { Image(decorative: filled) }
 }
