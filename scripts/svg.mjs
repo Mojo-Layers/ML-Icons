@@ -14,7 +14,7 @@ const pascal = (n) => n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).j
 /** One icon as a standalone SVG: fixed ids, no CSS variables, ink left as currentColor. */
 export function svg(name, variant, props = {}, id = name) {
   return renderToStaticMarkup(createElement(icons[pascal(name)], { variant, ...props }))
-    .replace(/ml-([mfe])-[A-Za-z0-9_-]+/g, `ml-$1-${id}`)
+    .replace(/ml-([mfgh])-[A-Za-z0-9_-]+/g, `ml-$1-${id}`)
     .replace(/var\(--ml-accent, (#[0-9A-Fa-f]+)\)/g, '$1')
     .replace(/style="stroke-width:var\(--ml-stroke, 2\)"/g, 'stroke-width="2"')
     .replace(/style="stroke-width:([\d.]+)"/g, 'stroke-width="$1"')

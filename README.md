@@ -45,7 +45,7 @@ Every icon is a named export, so bundlers only ship the icons you import. A sing
 | Workshop | `sketch` | Pen lines gone over twice, with hatched fills | Notes, whiteboards, friendly docs |
 | Workshop | `facet` | A low-poly solid, cut like a gem | Games, rewards, feature art |
 | Workshop | `clay` | Soft rounded lumps, lit from the top left | Onboarding, consumer apps |
-| Workshop | `glass` | A frosted pane over a disc of colour | Landing pages, widgets |
+| Workshop | `glass` | A see-through pane with a sheen and a bright edge | Landing pages, widgets |
 | Workshop | `sticker` | A die-cut shape with a white edge and a shadow | Badges, social, merch |
 
 Every icon comes in every style.

@@ -216,25 +216,38 @@ function renderWorkshop(s: StudioGlyph, variant: IconVariant, accent: string, ui
   }
 
   if (variant === 'glass') {
-    // A solid disc sits behind; the pane tints what it covers and blurs it.
+    // A see-through pane: deeper colour at the top, a sheen across it and a bright inner edge.
+    const glow = `ml-g-${uid}`;
+    const sheen = `ml-h-${uid}`;
+    const edge = `url(#${fx})`;
     return (
       <>
         <defs>
           {mask}
-          <filter id={fx} filterUnits="userSpaceOnUse" {...box}><feGaussianBlur stdDeviation="1.7" /></filter>
-          <filter id={`ml-e-${uid}`} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB" {...box}>
-            <feOffset in="SourceGraphic" dx="0.55" dy="0.65" result="o" />
-            <feComposite in="SourceGraphic" in2="o" operator="out" />
+          <linearGradient id={glow} gradientUnits="userSpaceOnUse" x1="7" y1="1" x2="17" y2="23">
+            <stop stopColor={accent} stopOpacity={1} />
+            <stop offset="1" stopColor={accent} stopOpacity={0.55} />
+          </linearGradient>
+          <linearGradient id={sheen} gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="15" y2="15">
+            <stop stopColor="#fff" stopOpacity={0.4} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0.06} />
+          </linearGradient>
+          <filter id={fx} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB" {...box}>
+            <feMorphology in="SourceAlpha" operator="erode" radius="0.45" result="i" />
+            <feFlood floodColor="#fff" floodOpacity="0.6" />
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feComposite in2="i" operator="out" result="r" />
+            <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="r" /></feMerge>
           </filter>
         </defs>
-        <circle cx="16.6" cy="7.4" r="7" fill={accent} />
-        <g mask={masked}>
-          <rect {...box} fill="#fff" fillOpacity={0.72} />
-          <rect {...box} fill={accent} fillOpacity={0.46} />
-          <circle cx="16.6" cy="7.4" r="6.4" fill={accent} filter={`url(#${fx})`} />
+        <g filter={edge}>
+          <g mask={masked}>
+            <rect {...box} fill="#fff" />
+            <rect {...box} fill={`url(#${glow})`} />
+            <path d="M-4 -4H22L2 28H-4z" fill={`url(#${sheen})`} />
+          </g>
         </g>
-        <g filter={`url(#ml-e-${uid})`}><rect {...box} fill="#fff" mask={masked} /></g>
-        {s.a && <path d={s.a} fill="currentColor" fillOpacity={0.82} />}
+        {s.a && <g filter={edge}><path d={s.a} fill="currentColor" fillOpacity={0.85} /></g>}
       </>
     );
   }

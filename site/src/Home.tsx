@@ -47,7 +47,7 @@ const families: { name: string; note: string; styles: { name: string; v: IconVar
       { name: 'Sketch', v: 'sketch', ink: '#1B1A22', accent: '#3E9BFF', use: 'Pen lines and hatching.' },
       { name: 'Facet', v: 'facet', ink: '#2B1E6B', accent: '#8B7CFF', use: 'Low-poly, cut like a gem.' },
       { name: 'Clay', v: 'clay', ink: '#3A2C86', accent: '#FF8FB8', use: 'Soft, rounded and lit.' },
-      { name: 'Glass', v: 'glass', ink: '#123A5C', accent: '#2E9BFF', use: 'A frosted pane over colour.' },
+      { name: 'Glass', v: 'glass', ink: '#123A5C', accent: '#2E9BFF', use: 'See-through, with a sheen and a bright edge.' },
       { name: 'Sticker', v: 'sticker', ink: '#09080F', accent: '#9BD60F', use: 'Die-cut with a white edge.' }
     ]
   }
