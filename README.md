@@ -1,10 +1,10 @@
 # ML Icons
 
-**One React icon set, nine styles.** Quiet line icons for a busy product dashboard, loud extruded ones for a studio homepage, all from one package and one set of names.
+**One React icon set, fifteen styles.** Quiet line icons for a busy product dashboard, clay, glass and 3D-printed ones for a homepage, all from one package and one set of names. New icons land every week, and a new style every six months.
 
 Made by [Mojo Layers](https://mojolayers.com) · [icons.mojolayers.com](https://icons.mojolayers.com)
 
-![All nine styles of ML Icons](docs/preview.svg)
+![All fifteen styles of ML Icons](docs/preview.svg)
 
 ## Install
 
@@ -26,7 +26,7 @@ import { ShieldCheck, Spinner } from '@mojolayers/icons';
 <Spinner className="size-4 animate-spin" />
 ```
 
-Every icon is a named export, so bundlers only ship the icons you import. A single icon adds about 3 KB minified, before gzip.
+Every icon is a named export, so bundlers only ship the icons you import. A single icon adds about 3 KB gzipped, with all fifteen styles in it.
 
 ## Styles
 
@@ -41,18 +41,24 @@ Every icon is a named export, so bundlers only ship the icons you import. A sing
 | Studio | `extrude` | Block shapes with real depth: accent face, ink side | Hero art, empty states |
 | Studio | `pixel` | Drawn cell by cell on a 12 × 12 grid | Dev tools, retro and playful brands |
 | Studio | `tile` | A white Block glyph on a coloured rounded square | Sidebars, launchers, category chips |
+| Workshop | `print` | Beads of colour laid down in layers, like a 3D print | Maker brands, hero art |
+| Workshop | `sketch` | Pen lines gone over twice, with hatched fills | Notes, whiteboards, friendly docs |
+| Workshop | `facet` | A low-poly solid, cut like a gem | Games, rewards, feature art |
+| Workshop | `clay` | Soft rounded lumps, lit from the top left | Onboarding, consumer apps |
+| Workshop | `glass` | A frosted pane over a disc of colour | Landing pages, widgets |
+| Workshop | `sticker` | A die-cut shape with a white edge and a shadow | Badges, social, merch |
 
-All 132 icons come in the five core styles, and 72 of them also come in the four studio styles. If you ask a studio style of an icon that has no studio master yet, it falls back to `line`.
+Every icon comes in every style.
 
 ## Props
 
 | Prop | Default | Notes |
 | --- | --- | --- |
 | `size` | `24` | Number (px) or any CSS length. Tailwind `size-*` classes work too. |
-| `variant` | `'line'` | One of the nine styles above. |
+| `variant` | `'line'` | One of the fifteen styles above. |
 | `strokeWidth` | `var(--ml-stroke, 2)` | Core styles only, in 24-grid units. `layered` uses 2.25. |
 | `color` | `currentColor` | The ink. Text colour classes such as `text-primary` just work. |
-| `accent` | `var(--ml-accent, #FF5A36)` | Fill for `tint`, `layered` and every studio style. For `tile` it is the tile colour. For `extrude` it is the face, and `color` is the side. |
+| `accent` | `var(--ml-accent, #FF5A36)` | Fill for `tint`, `layered` and every studio and workshop style. For `facet`, `clay`, `glass` and `sticker` it is the body, and `color` is the detail. For `tile` it is the tile colour. For `extrude` it is the face, and `color` is the side. |
 | `title` | none | Gives the icon a name for screen readers. Without it the icon is `aria-hidden`. |
 | `ref`, `className`, `style`, other SVG props | | Passed through to the `<svg>`. |
 
@@ -93,7 +99,7 @@ import { faXmark as Close } from '@mojolayers/icons/fontawesome';
 <Close />
 ```
 
-Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 551 old names.
+Several old names now share one glyph. For example `AlertTriangle`, `TriangleAlert`, `faTriangleExclamation` and `faExclamationTriangle` all render `TriangleAlert`. The full map is in [`masters/aliases.json`](masters/aliases.json): 582 old names.
 
 ### Icon names stored as strings
 
@@ -106,7 +112,7 @@ const Icon = resolveIcon(row.icon);           // 'AlertTriangle', 'faCabinetFili
 <Icon className="size-4" />                   // unknown names fall back to FileText
 ```
 
-`@mojolayers/icons/registry` also exports `icons` (every component by name), `iconNames`, `studioIconNames` and `legacyNames`. It loads the whole set, so use it only where you need lookup by string, such as an icon picker.
+`@mojolayers/icons/registry` also exports `icons` (every component by name), `iconNames` and `legacyNames`. It loads the whole set, so use it only where you need lookup by string, such as an icon picker.
 
 ## Plain SVG
 
@@ -117,8 +123,11 @@ Every icon in every style is also a standalone file in [`svg/`](svg), for exampl
 ```
 masters/core.json     one stroke path + one fill path per glyph (24 grid)
 masters/studio.json   solid shape, cut-outs, accent part and pixel cells per glyph
+masters/baked.json    Print beads and Sketch strokes, worked out by npm run draw
+masters/batches/      the source drawings, one file per batch
 masters/aliases.json  old Lucide and Font Awesome names → ML names
-scripts/generate.mjs  writes src/icons/*, the entry points, svg/ and docs/preview.svg
+scripts/generate.mjs  writes src/icons/* and the entry points
+scripts/svg.mjs       writes svg/ and docs/preview.svg from the built components
 scripts/check.mjs     renders every icon in every style and checks every alias
 ```
 
@@ -137,7 +146,7 @@ npm test        # generate, build with tsup, then check
 - Studio glyphs are built from rounded rectangles, circles and capsules. Detail is cut out, not drawn on.
 - Pixel glyphs fit a 12 × 12 grid of 2-unit cells.
 
-To add a glyph, add its masters to `masters/`, run `npm test` and open a pull request.
+To add an icon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Website
 
@@ -156,4 +165,4 @@ Bump `version` in `package.json`, push, then publish a GitHub release tagged `v<
 
 ## Licence
 
-[MIT](LICENSE) © Mojo Layers.
+[MIT](LICENSE) © Mojo Layers. Many of the line drawings come from or are based on [Lucide](https://lucide.dev) (ISC) and Feather (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

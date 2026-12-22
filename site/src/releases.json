@@ -1,0 +1,45 @@
+[
+  {
+    "version": "0.3.0",
+    "date": "2026-12-22",
+    "styles": [
+      "print",
+      "sketch",
+      "facet",
+      "clay",
+      "glass",
+      "sticker"
+    ],
+    "icons": [
+      "arrow-up",
+      "arrow-down",
+      "share",
+      "pause",
+      "camera",
+      "video",
+      "phone",
+      "smartphone",
+      "laptop",
+      "monitor",
+      "cpu",
+      "wifi",
+      "battery",
+      "inbox",
+      "paperclip",
+      "pin",
+      "timer",
+      "trophy",
+      "crown",
+      "flame",
+      "leaf",
+      "gift",
+      "shopping-cart",
+      "coffee",
+      "bug",
+      "palette",
+      "music",
+      "compass"
+    ],
+    "note": "Six new styles, and every icon now comes in every style."
+  }
+]

@@ -1,7 +1,7 @@
 {
   "name": "@mojolayers/icons",
-  "version": "0.2.1",
-  "description": "ML Icons by Mojo Layers: one React icon set in nine styles, from quiet line icons to loud extruded ones.",
+  "version": "0.3.0",
+  "description": "ML Icons by Mojo Layers: one React icon set in fifteen styles, from quiet line icons to clay, glass and 3D-printed ones.",
   "keywords": [
     "icons",
     "react",
@@ -46,22 +46,26 @@
   },
   "files": [
     "dist",
-    "svg"
+    "svg",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "build": "npm run generate && tsup",
+    "build": "npm run generate && tsup && node scripts/svg.mjs",
     "check": "node scripts/check.mjs",
     "test": "npm run build && npm run check",
-    "site:build": "npm ci && npm run build && npm --prefix site ci && npm --prefix site run build"
+    "site:build": "npm ci && npm run build && npm --prefix site ci && npm --prefix site run build",
+    "draw": "node scripts/draw.mjs"
   },
   "peerDependencies": {
     "react": ">=18"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.3.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "svgpath": "^2.7.3",
     "tsup": "^8.1.0",
     "typescript": "^5.5.4"
   },

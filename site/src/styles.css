@@ -60,7 +60,7 @@ h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; }
 .family { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; }
 .family-name { font-family: var(--display); font-weight: 700; font-size: 20px; }
 .family-name span { font-family: Inter, sans-serif; font-weight: 400; font-size: 14px; color: #5e5a68; margin-left: 12px; }
-.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 12px; }
 .style-card { background: #fff; border: 1px solid #dcd8ce; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .style-card header { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
 .style-card code { font-size: 11px; color: #5e5a68; }
@@ -134,3 +134,7 @@ h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; }
 .spin { animation: ml-spin 0.9s linear infinite; }
 @keyframes ml-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.fresh { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.fresh a { aspect-ratio: 1; border-radius: 20px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; }
+.fresh a:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .fresh a { transition: none; } }

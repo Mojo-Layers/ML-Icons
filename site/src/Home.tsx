@@ -1,23 +1,26 @@
+import { variants } from '@mojolayers/icons';
 import type { IconVariant } from '@mojolayers/icons';
+import { iconNames } from '@mojolayers/icons/registry';
+import releases from './releases.json';
 import { Brand, Footer, Glyph, INSTALL, useCopy } from './shared';
 
 const collage: { g: string; v: IconVariant; bg: string; ink: string; accent: string; rot: number }[] = [
   { g: 'shield-check', v: 'extrude', bg: '#8B7CFF', ink: '#2B1E6B', accent: '#FFF7D6', rot: -4 },
   { g: 'zap', v: 'layered', bg: '#14121C', ink: '#F4F1EA', accent: '#FF5A36', rot: 3 },
   { g: 'bell', v: 'pixel', bg: '#C6F432', ink: '#09080F', accent: '#FF5A36', rot: -2 },
-  { g: 'chart-pie', v: 'tile', bg: '#FFF7D6', ink: '#FFFFFF', accent: '#E5484D', rot: 2 },
+  { g: 'coffee', v: 'clay', bg: '#FFF7D6', ink: '#3A2C86', accent: '#FF8FB8', rot: 2 },
   { g: 'sparkles', v: 'block', bg: '#FF5A36', ink: '#09080F', accent: '#FFF7D6', rot: 0 },
-  { g: 'file-text', v: 'duotone', bg: '#F2F0EA', ink: '#1F3A8A', accent: '#1F3A8A', rot: -3 },
-  { g: 'heart', v: 'block', bg: '#FF4FA3', ink: '#09080F', accent: '#FFF7D6', rot: 4 },
-  { g: 'folder-open', v: 'tint', bg: '#14121C', ink: '#F4F1EA', accent: '#8B7CFF', rot: -1 },
-  { g: 'database', v: 'extrude', bg: '#5CE1E6', ink: '#0F3A4A', accent: '#FFFFFF', rot: 3 }
+  { g: 'camera', v: 'glass', bg: '#E4F1FF', ink: '#123A5C', accent: '#2E9BFF', rot: -3 },
+  { g: 'heart', v: 'sticker', bg: '#FF4FA3', ink: '#09080F', accent: '#C6F432', rot: 4 },
+  { g: 'rocket', v: 'print', bg: '#14121C', ink: '#F4F1EA', accent: '#8B7CFF', rot: -1 },
+  { g: 'trophy', v: 'facet', bg: '#5CE1E6', ink: '#0F3A4A', accent: '#FF5A36', rot: 3 }
 ];
 
 const sample = ['search', 'calendar', 'users', 'settings', 'lock'];
 const families: { name: string; note: string; styles: { name: string; v: IconVariant; ink: string; accent: string; use: string }[] }[] = [
   {
     name: 'Core',
-    note: 'Drawn as one line · 132 glyphs',
+    note: 'Drawn as one line',
     styles: [
       { name: 'Line', v: 'line', ink: '#09080F', accent: '#09080F', use: 'The default for product UI.' },
       { name: 'Sharp', v: 'sharp', ink: '#09080F', accent: '#09080F', use: 'Square ends for formal brands.' },
@@ -28,14 +31,37 @@ const families: { name: string; note: string; styles: { name: string; v: IconVar
   },
   {
     name: 'Studio',
-    note: 'Drawn solid · 72 glyphs',
+    note: 'Drawn as solid shapes and pixels',
     styles: [
       { name: 'Block', v: 'block', ink: '#09080F', accent: '#FF5A36', use: 'Solid with cut-out detail.' },
       { name: 'Extrude', v: 'extrude', ink: '#3A2C86', accent: '#8B7CFF', use: 'Real depth, in colour.' },
       { name: 'Pixel', v: 'pixel', ink: '#09080F', accent: '#E5484D', use: 'A 12 × 12 pixel grid.' },
       { name: 'Tile', v: 'tile', ink: '#FFFFFF', accent: '#3E63DD', use: 'Coloured squares for navigation.' }
     ]
+  },
+  {
+    name: 'Workshop',
+    note: 'Made of something',
+    styles: [
+      { name: 'Print', v: 'print', ink: '#09080F', accent: '#FF5A36', use: 'Laid down in beads, like a 3D print.' },
+      { name: 'Sketch', v: 'sketch', ink: '#1B1A22', accent: '#3E9BFF', use: 'Pen lines and hatching.' },
+      { name: 'Facet', v: 'facet', ink: '#2B1E6B', accent: '#8B7CFF', use: 'Low-poly, cut like a gem.' },
+      { name: 'Clay', v: 'clay', ink: '#3A2C86', accent: '#FF8FB8', use: 'Soft, rounded and lit.' },
+      { name: 'Glass', v: 'glass', ink: '#123A5C', accent: '#2E9BFF', use: 'A frosted pane over colour.' },
+      { name: 'Sticker', v: 'sticker', ink: '#09080F', accent: '#9BD60F', use: 'Die-cut with a white edge.' }
+    ]
   }
+];
+const latest = releases[0];
+
+const freshLooks: { v: IconVariant; bg: string; ink: string; accent: string }[] = [
+  { v: 'clay', bg: '#FFE3EE', ink: '#3A2C86', accent: '#FF8FB8' },
+  { v: 'print', bg: '#1C1926', ink: '#F4F1EA', accent: '#FF5A36' },
+  { v: 'sticker', bg: '#8B7CFF', ink: '#09080F', accent: '#C6F432' },
+  { v: 'facet', bg: '#F2F0EA', ink: '#7A2A12', accent: '#FF5A36' },
+  { v: 'sketch', bg: '#FFF7D6', ink: '#1B1A22', accent: '#3E9BFF' },
+  { v: 'glass', bg: '#E4F1FF', ink: '#123A5C', accent: '#2E9BFF' },
+  { v: 'block', bg: '#C6F432', ink: '#09080F', accent: '#FF5A36' }
 ];
 
 const quiet = [
@@ -48,7 +74,7 @@ const quiet = [
 
 const features = [
   { g: 'code', c: '#FF5A36', t: 'A drop-in', d: 'The same props as lucide-react. Old Lucide and Font Awesome names work as aliases.' },
-  { g: 'layers', c: '#C6F432', t: 'Nine styles', d: 'Switch the style with one prop. Your markup and icon names stay the same.' },
+  { g: 'layers', c: '#C6F432', t: `${variants.length} styles`, d: 'Switch the style with one prop. Your markup and icon names stay the same.' },
   { g: 'target', c: '#8B7CFF', t: 'Sharp at 12px', d: 'Drawn on a 24 grid with 2-unit spacing, so small sizes stay crisp.' },
   { g: 'sliders', c: '#5CE1E6', t: 'Themed with CSS', d: 'The ink follows currentColor. Accents and stroke weight come from CSS variables.' }
 ];
@@ -87,13 +113,13 @@ export function Home() {
           <div className="hero-copy">
             <span className="pill">
               <span className="dot" />
-              v0.2 · 9 styles · 132 core + 72 studio glyphs
+              v{latest.version} · {iconNames.length} icons · {variants.length} styles
             </span>
             <h1>
               Icons, <span style={{ color: '#FF5A36' }}>layer</span> by <span style={{ color: '#C6F432' }}>layer.</span>
             </h1>
             <p className="lede">
-              One React package with nine styles. Use quiet line icons for a busy product dashboard and loud extruded ones for a studio homepage, without swapping libraries.
+              One React package with {variants.length} styles. Use quiet line icons for a busy product dashboard and loud extruded ones for a studio homepage, without swapping libraries.
             </p>
             <div className="row">
               <a href="/icons" className="btn btn-signal">
@@ -114,9 +140,9 @@ export function Home() {
         <section id="styles" className="light">
           <div className="wrap">
             <div className="head-row">
-              <h2 className="section-title">Nine styles. One import.</h2>
+              <h2 className="section-title">{variants.length} styles. One import.</h2>
               <p>
-                Set <code>variant</code> on any icon. Core styles share one line drawing; studio styles are drawn solid from scratch.
+                Set <code>variant</code> on any icon. Every icon comes in every style, and we add one new style every six months.
               </p>
             </div>
             {families.map((f) => (
@@ -142,6 +168,25 @@ export function Home() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="wrap" style={{ paddingTop: 96 }} aria-labelledby="new">
+          <div className="head-row">
+            <h2 id="new" className="section-title">Just added</h2>
+            <p style={{ color: '#CFCBD8' }}>
+              {latest.icons.length} new icons in v{latest.version}. {latest.note}
+            </p>
+          </div>
+          <div className="fresh">
+            {latest.icons.map((n, i) => {
+              const look = freshLooks[i % freshLooks.length];
+              return (
+                <a key={n} href={`/icons?icon=${n}&style=${look.v}`} style={{ background: look.bg }} aria-label={`${n}, shown in ${look.v}`}>
+                  <Glyph name={n} variant={look.v} color={look.ink} accent={look.accent} size={48} />
+                </a>
+              );
+            })}
           </div>
         </section>
 

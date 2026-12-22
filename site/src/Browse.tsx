@@ -1,10 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
-import { iconNames, studioIconNames, legacyNames } from '@mojolayers/icons/registry';
+import { iconNames, legacyNames } from '@mojolayers/icons/registry';
+import { coreVariants, studioVariants, workshopVariants } from '@mojolayers/icons';
 import type { IconVariant } from '@mojolayers/icons';
+import releases from './releases.json';
 import { Brand, Footer, Glyph, pascal, useCopy } from './shared';
 
-const CORE: IconVariant[] = ['line', 'sharp', 'duotone', 'tint', 'layered'];
-const STUDIO: IconVariant[] = ['block', 'extrude', 'pixel', 'tile'];
+const FAMILIES: [string, readonly IconVariant[]][] = [['Core', coreVariants], ['Studio', studioVariants], ['Workshop', workshopVariants]];
+const ALL: IconVariant[] = FAMILIES.flatMap(([, v]) => [...v]);
+const FRESH = new Set(releases[0].icons);
 const ACCENTS = {
   signal: { label: 'Signal', accent: '#FF5A36', side: '#7A2A12' },
   acid: { label: 'Acid', accent: '#9BC21A', side: '#3F5208' },
@@ -22,7 +25,7 @@ for (const [old, ml] of Object.entries(legacyNames)) (aliasesFor[ml] ??= []).pus
 function initialState() {
   const p = new URLSearchParams(window.location.search);
   const style = (p.get('style') as IconVariant) || 'line';
-  return { q: p.get('q') ?? '', style: [...CORE, ...STUDIO].includes(style) ? style : 'line', sel: p.get('icon') ?? 'shield-check' };
+  return { q: p.get('q') ?? '', style: ALL.includes(style) ? style : 'line', sel: p.get('icon') ?? 'shield-check' };
 }
 
 export function Browse() {
@@ -35,17 +38,16 @@ export function Browse() {
   const [copied, copy] = useCopy();
   const stage = useRef<HTMLDivElement>(null);
 
-  const studio = STUDIO.includes(style);
-  const pool = studio ? studioIconNames : iconNames;
+  const [onlyNew, setOnlyNew] = useState(false);
+  const pool = iconNames;
   const term = q.trim().toLowerCase();
   const list = pool.filter(
-    (n) => !term || n.includes(term) || (aliasesFor[n] ?? []).some((a) => a.toLowerCase().includes(term))
+    (n) => (!onlyNew || FRESH.has(n)) && (!term || n.includes(term) || (aliasesFor[n] ?? []).some((a) => a.toLowerCase().includes(term)))
   );
   const current = pool.includes(sel) ? sel : list[0] ?? pool[0];
   const { accent, side } = ACCENTS[accentKey];
-  const inkFor = (v: IconVariant) => (v === 'tile' ? '#FFFFFF' : v === 'extrude' ? side : v === 'duotone' ? accent : '#09080F');
+  const inkFor = (v: IconVariant) => (v === 'tile' ? '#FFFFFF' : ['extrude', 'facet', 'clay', 'glass'].includes(v) ? side : v === 'duotone' ? accent : '#09080F');
   const name = pascal(current);
-  const inStudio = studioIconNames.includes(current);
   const usesAccent = !['line', 'sharp', 'duotone'].includes(style);
   const jsx =
     `import { ${name} } from '@mojolayers/icons'\n\n` +
@@ -90,7 +92,7 @@ export function Browse() {
       <main className="wrap browse-body">
         <div className="head-row">
           <h1 className="section-title" style={{ fontSize: 'clamp(36px, 5vw, 56px)' }}>
-            Browse {iconNames.length} + {studioIconNames.length} icons
+            Browse {iconNames.length} icons
           </h1>
           <span style={{ fontSize: 14, color: '#5E5A68' }} aria-live="polite">
             {list.length} shown in {cap(style)}
@@ -108,13 +110,18 @@ export function Browse() {
             />
           </label>
           <div className="chips">
-            <div role="group" aria-label="Style">
-              {[...CORE, ...STUDIO].map((v) => (
+            <button type="button" className="chip" aria-pressed={onlyNew} onClick={() => setOnlyNew(!onlyNew)}>
+              New in {releases[0].version}
+            </button>
+            {FAMILIES.map(([family, list]) => (
+            <div role="group" aria-label={`${family} styles`} key={family}>
+              {list.map((v) => (
                 <button key={v} type="button" className="chip" aria-pressed={style === v} onClick={() => pickStyle(v)}>
                   {cap(v)}
                 </button>
               ))}
             </div>
+            ))}
             <div role="group" aria-label="Size">
               {[16, 24, 32].map((s) => (
                 <button key={s} type="button" className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
@@ -139,7 +146,7 @@ export function Browse() {
                 <Glyph name="search" variant="block" accent="#FF5A36" size={56} />
                 <strong>No icons match “{q}”</strong>
                 <span style={{ color: '#5E5A68', fontSize: 14 }}>
-                  Try a shorter word{studio ? ', or switch to a core style: studio styles have 72 glyphs so far' : ''}.
+                  Try a shorter word{onlyNew ? ', or turn off the New filter' : ''}.
                 </span>
               </div>
             )}
@@ -157,11 +164,11 @@ export function Browse() {
             <div>
               <h2>{name}</h2>
               <span className="meta">
-                {current} · {inStudio ? 'all 9 styles' : '5 core styles'}
+                {current} · {ALL.length} styles
               </span>
             </div>
             <div className="strip" role="group" aria-label="Show this icon in another style">
-              {(inStudio ? [...CORE, ...STUDIO] : CORE).map((v) => (
+              {ALL.map((v) => (
                 <button key={v} type="button" aria-pressed={style === v} aria-label={`Show ${v}`} title={cap(v)} onClick={() => pickStyle(v)}>
                   <Glyph name={current} variant={v} size={26} color={inkFor(v)} accent={accent} />
                 </button>
