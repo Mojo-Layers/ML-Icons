@@ -1,17 +1,18 @@
 # Adding icons
 
-Every icon ships in every style, so each one needs three drawings: **line**, **solid** and **pixel**. Print and Sketch are worked out from those.
+Every icon ships in every style, so each one needs five drawings: **line**, **solid**, **pixel**, **Bowline** and **Soft Cut**. Print and Sketch are worked out from the first three.
 
 ## Steps
 
 1. Pick names from [docs/backlog.md](docs/backlog.md). Check that no existing icon or alias already covers the idea.
 2. Add a batch file, `masters/batches/YYYY-MM-DD-<topic>.mjs`. Never edit an old batch to add icons.
-3. `npm run draw`, then `npm run build`.
-4. `node scripts/sheet.mjs /tmp/sheet.png <icon> <icon> …` and **look at the picture**. Fix anything that is hard to name at a glance, then repeat.
-5. Add old Lucide and Font Awesome names for the new icons to `masters/aliases.json`. If an old name pointed at a stand-in, point it at the new icon.
-6. Bump the minor version in `package.json` (`npm version minor --no-git-tag-version`) and add an entry to the top of `site/src/releases.json`. The site's "Just added" section reads it.
-7. Tick the icons off in `docs/backlog.md`.
-8. `npm test`, then `npm run site:build`.
+3. Add its Bowline and Soft Cut pair to a file in `masters/bud/` (fields in `scripts/bud.mjs`), and check them with `node scripts/bud-sheet.mjs /tmp/bud.png <icon>`.
+4. `npm run draw`, then `npm run build`.
+5. `node scripts/sheet.mjs /tmp/sheet.png <icon> <icon> …` and **look at the picture**. Fix anything that is hard to name at a glance, then repeat.
+6. Add old Lucide and Font Awesome names for the new icons to `masters/aliases.json`. If an old name pointed at a stand-in, point it at the new icon.
+7. Bump the minor version in `package.json` (`npm version minor --no-git-tag-version`) and add an entry to the top of `site/src/releases.json`. The site's "Just added" section reads it.
+8. Tick the icons off in `docs/backlog.md`.
+9. `npm test`, then `npm run site:build`.
 
 ## A batch entry
 

@@ -11,6 +11,7 @@ const core = read('masters/core.json');
 const studio = read('masters/studio.json');
 const baked = read('masters/baked.json');
 const aliases = read('masters/aliases.json');
+const bud = read('masters/bud.json');
 
 export const pascal = (name) => name.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
 const names = Object.keys(core).sort();
@@ -21,6 +22,7 @@ for (const n of Object.keys(studio)) {
 for (const n of names) {
   if (!studio[n]) throw new Error(`"${n}" has no solid and pixel masters. Every icon ships in every style.`);
   if (!baked[n]?.r || !baked[n]?.h) throw new Error(`"${n}" has no Print or Sketch drawing. Run npm run draw.`);
+  if (!bud[n]) throw new Error(`"${n}" has no Bowline and Soft Cut drawing in masters/bud. Every icon ships in every style.`);
 }
 for (const [alias, target] of Object.entries(aliases)) {
   if (!core[target]) throw new Error(`Alias "${alias}" points to "${target}", which does not exist.`);
@@ -33,7 +35,7 @@ mkdirSync(srcIcons, { recursive: true });
 
 for (const n of names) {
   const P = pascal(n);
-  const data = { name: n, core: core[n], studio: studio[n], print: baked[n].r, sketch: baked[n].h };
+  const data = { name: n, core: core[n], studio: studio[n], print: baked[n].r, sketch: baked[n].h, bowline: bud[n].b, softcut: bud[n].s };
   writeFileSync(
     join(srcIcons, `${P}.ts`),
     `// Generated from masters/. Do not edit by hand.\nimport { createIcon } from '../createIcon';\n\n` +
@@ -45,8 +47,8 @@ const header = '// Generated from masters/. Do not edit by hand.\n';
 writeFileSync(
   join(root, 'src/index.ts'),
   header +
-    `export { createIcon, variants, coreVariants, studioVariants, workshopVariants } from './createIcon';\n` +
-    `export type { IconProps, IconComponent, IconVariant, CoreVariant, StudioVariant, WorkshopVariant, GlyphData } from './types';\n` +
+    `export { createIcon, variants, coreVariants, studioVariants, workshopVariants, budVariants } from './createIcon';\n` +
+    `export type { IconProps, IconComponent, IconVariant, CoreVariant, StudioVariant, WorkshopVariant, BudVariant, GlyphData } from './types';\n` +
     `/** Kept so code typed with lucide's name still compiles. */\nexport type { IconComponent as LucideIcon } from './types';\n\n` +
     names.map((n) => `export { ${pascal(n)} } from './icons/${pascal(n)}';`).join('\n') +
     '\n'

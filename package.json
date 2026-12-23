@@ -1,7 +1,7 @@
 {
   "name": "@mojolayers/icons",
-  "version": "0.3.0",
-  "description": "ML Icons by Mojo Layers: one React icon set in fifteen styles, from quiet line icons to clay, glass and 3D-printed ones.",
+  "version": "0.5.0",
+  "description": "ML Icons by Mojo Layers: one React icon set in seventeen styles, from quiet line icons to clay, glass and 3D-printed ones.",
   "keywords": [
     "icons",
     "react",
@@ -42,7 +42,19 @@
       "import": "./dist/fontawesome.js",
       "require": "./dist/fontawesome.cjs"
     },
-    "./svg/*": "./svg/*"
+    "./svg/*": "./svg/*",
+    "./paths/softcut": {
+      "types": "./dist/paths-softcut.d.ts",
+      "import": "./dist/paths-softcut.js"
+    },
+    "./paths/bowline": {
+      "types": "./dist/paths-bowline.d.ts",
+      "import": "./dist/paths-bowline.js"
+    },
+    "./paths": {
+      "types": "./dist/paths.d.ts",
+      "import": "./dist/paths.js"
+    }
   },
   "files": [
     "dist",
@@ -51,7 +63,7 @@
   ],
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "build": "npm run generate && tsup && node scripts/svg.mjs",
+    "build": "npm run generate && tsup && node scripts/svg.mjs && node scripts/native.mjs",
     "check": "node scripts/check.mjs",
     "test": "npm run build && npm run check",
     "site:build": "npm ci && npm run build && npm --prefix site ci && npm --prefix site run build",
@@ -63,11 +75,17 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.3.3",
+    "canvaskit-wasm": "^0.39.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "svgpath": "^2.7.3",
     "tsup": "^8.1.0",
     "typescript": "^5.5.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }

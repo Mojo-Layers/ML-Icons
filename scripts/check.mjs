@@ -1,7 +1,7 @@
 // Renders every icon in every style and checks the aliases. Run after `npm run build`.
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as ML from '../dist/index.js';
 import { icons, iconNames, legacyNames, resolveIcon } from '../dist/registry.js';
 import * as Lucide from '../dist/lucide.js';
@@ -44,6 +44,22 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))
 const releases = JSON.parse(readFileSync(new URL('../site/src/releases.json', import.meta.url)));
 if (releases[0].version !== pkg.version) fail.push(`site/src/releases.json starts at ${releases[0].version}, package.json is ${pkg.version}`);
 for (const n of releases[0].icons) if (!iconNames.includes(n)) fail.push(`releases.json lists ${n}, which does not exist`);
+
+// The native exports carry every icon.
+const rust = readFileSync(new URL('../rust/ml_icons.rs', import.meta.url), 'utf8');
+for (const n of iconNames) {
+  const id = n.toUpperCase().replaceAll('-', '_');
+  for (const s of [id, `${id}_SOLID`, `${id}_SOFTCUT`, `${id}_SOFTCUT_ACCENT`, `${id}_BOWLINE`, `${id}_BOWLINE_ACCENT`]) if (!rust.includes(`pub static ${s}: Icon`)) fail.push(`rust: no ${s}`);
+  for (const asset of [`ml.${n}`, `ml.${n}.fill`, `ml.${n}.softcut`, `ml.${n}.bowline`]) {
+    const svg = new URL(`../swift/MLIcons.xcassets/${asset}.symbolset/${asset}.svg`, import.meta.url);
+    if (!existsSync(svg)) { fail.push(`swift: no ${asset}`); continue; }
+    const text = readFileSync(svg, 'utf8');
+    if (/NaN|undefined/.test(text)) fail.push(`swift ${asset}: broken path`);
+    // Every weight needs the same commands, or Xcode cannot interpolate between them.
+    const shapes = ['Ultralight', 'Regular', 'Black'].map((w) => text.match(new RegExp(`<g id="${w}-S">(.*?)</g>`))[1].match(/ d="[^"]*"/g).join('').replace(/[^A-Za-z]/g, ''));
+    if (new Set(shapes).size !== 1) fail.push(`swift ${asset}: the weights do not match`);
+  }
+}
 
 if (fail.length) {
   console.error(`${fail.length} problems:\n` + fail.slice(0, 40).join('\n'));

@@ -5,8 +5,9 @@ import type { GlyphData, IconComponent, IconProps, IconVariant, StudioGlyph } fr
 export const coreVariants = ['line', 'sharp', 'duotone', 'tint', 'layered'] as const;
 export const studioVariants = ['block', 'extrude', 'pixel', 'tile'] as const;
 export const workshopVariants = ['print', 'sketch', 'facet', 'clay', 'glass', 'sticker'] as const;
+export const budVariants = ['bowline', 'softcut'] as const;
 /** Every style, in the order the site shows them. */
-export const variants = [...coreVariants, ...studioVariants, ...workshopVariants] as const;
+export const variants = [...coreVariants, ...studioVariants, ...workshopVariants, ...budVariants] as const;
 
 const isCore = (v: IconVariant): boolean => (coreVariants as readonly string[]).includes(v);
 
@@ -267,11 +268,23 @@ function renderWorkshop(s: StudioGlyph, variant: IconVariant, accent: string, ui
   );
 }
 
+/** Bowline and Soft Cut arrive as two finished shapes: the ink, and the part that does the job. */
+function renderBud([ink, acc]: readonly [string, string], accent: string): ReactNode {
+  return (
+    <>
+      {ink && <path d={ink} fill="currentColor" />}
+      {acc && <path d={acc} fill={accent} />}
+    </>
+  );
+}
+
 /** Draws one style. Falls back to the line master when a glyph has no drawing for it. */
 function render(g: GlyphData, v: IconVariant, accent: string, uid: string, sw?: number | string): [IconVariant, ReactNode] {
+  if (v === 'bowline' && g.bowline) return [v, renderBud(g.bowline, accent)];
+  if (v === 'softcut' && g.softcut) return [v, renderBud(g.softcut, accent)];
   if (v === 'print' && g.print) return [v, renderPrint(g.print, accent)];
   if (v === 'sketch' && g.sketch) return [v, renderSketch(g.sketch, accent)];
-  if (g.studio && !isCore(v) && v !== 'print' && v !== 'sketch') {
+  if (g.studio && !isCore(v) && v !== 'print' && v !== 'sketch' && v !== 'bowline' && v !== 'softcut') {
     return [v, (studioVariants as readonly string[]).includes(v) ? renderStudio(g.studio, v, accent, uid) : renderWorkshop(g.studio, v, accent, uid)];
   }
   const drawn = isCore(v) ? v : 'line';

@@ -1,22 +1,25 @@
 import { useMemo, useRef, useState } from 'react';
 import { iconNames, legacyNames } from '@mojolayers/icons/registry';
-import { coreVariants, studioVariants, workshopVariants } from '@mojolayers/icons';
+import { coreVariants, studioVariants, workshopVariants, budVariants } from '@mojolayers/icons';
 import type { IconVariant } from '@mojolayers/icons';
 import releases from './releases.json';
 import { Brand, Footer, Glyph, pascal, useCopy } from './shared';
 
-const FAMILIES: [string, readonly IconVariant[]][] = [['Core', coreVariants], ['Studio', studioVariants], ['Workshop', workshopVariants]];
+const FAMILIES: [string, readonly IconVariant[]][] = [['Core', coreVariants], ['Studio', studioVariants], ['Workshop', workshopVariants], ['Bud', budVariants]];
 const ALL: IconVariant[] = FAMILIES.flatMap(([, v]) => [...v]);
-const FRESH = new Set(releases[0].icons);
+// A release that adds styles shows them off on the home page; the filter is for new icons.
+const NEWEST = releases.find((r) => !('styles' in r)) ?? releases[0];
+const FRESH = new Set(NEWEST.icons);
 const ACCENTS = {
   signal: { label: 'Signal', accent: '#FF5A36', side: '#7A2A12' },
   acid: { label: 'Acid', accent: '#9BC21A', side: '#3F5208' },
   ultra: { label: 'Ultra', accent: '#8B7CFF', side: '#3A2C86' },
   bubble: { label: 'Bubble', accent: '#FF4FA3', side: '#7A1A4A' },
+  bud: { label: 'Bud', accent: '#6E5FF0', side: '#2E2470' },
   boardroom: { label: 'Boardroom', accent: '#1F3A8A', side: '#0B1A45' }
 };
 type AccentKey = keyof typeof ACCENTS;
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const cap = (s: string) => (s === 'softcut' ? 'Soft Cut' : s[0].toUpperCase() + s.slice(1));
 
 // Old names grouped by the ML glyph they now point to.
 const aliasesFor: Record<string, string[]> = {};
@@ -111,7 +114,7 @@ export function Browse() {
           </label>
           <div className="chips">
             <button type="button" className="chip" aria-pressed={onlyNew} onClick={() => setOnlyNew(!onlyNew)}>
-              New in {releases[0].version}
+              New in {NEWEST.version}
             </button>
             {FAMILIES.map(([family, list]) => (
             <div role="group" aria-label={`${family} styles`} key={family}>

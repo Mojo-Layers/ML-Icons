@@ -50,11 +50,21 @@ const families: { name: string; note: string; styles: { name: string; v: IconVar
       { name: 'Glass', v: 'glass', ink: '#123A5C', accent: '#2E9BFF', use: 'See-through, with a sheen and a bright edge.' },
       { name: 'Sticker', v: 'sticker', ink: '#09080F', accent: '#9BD60F', use: 'Die-cut with a white edge.' }
     ]
+  },
+  {
+    name: 'Bud',
+    note: 'Bent like a mascot: tight on the left, a full bowl on the right',
+    styles: [
+      { name: 'Bowline', v: 'bowline', ink: '#221B33', accent: '#6E5FF0', use: 'A rounded line with one solid accent part.' },
+      { name: 'Soft Cut', v: 'softcut', ink: '#221B33', accent: '#6E5FF0', use: 'Chunky solid pieces with the detail cut out.' }
+    ]
   }
 ];
-const latest = releases[0];
+const latest: { version: string; icons: string[]; note: string; styles?: string[] } = releases[0];
 
 const freshLooks: { v: IconVariant; bg: string; ink: string; accent: string }[] = [
+  { v: 'softcut', bg: '#ECEAF6', ink: '#221B33', accent: '#6E5FF0' },
+  { v: 'bowline', bg: '#FFFFFF', ink: '#221B33', accent: '#6E5FF0' },
   { v: 'clay', bg: '#FFE3EE', ink: '#3A2C86', accent: '#FF8FB8' },
   { v: 'print', bg: '#1C1926', ink: '#F4F1EA', accent: '#FF5A36' },
   { v: 'sticker', bg: '#8B7CFF', ink: '#09080F', accent: '#C6F432' },
@@ -175,7 +185,7 @@ export function Home() {
           <div className="head-row">
             <h2 id="new" className="section-title">Just added</h2>
             <p style={{ color: '#CFCBD8' }}>
-              {latest.icons.length} new icons in v{latest.version}. {latest.note}
+              {latest.styles ? `${latest.styles.length} new styles` : `${latest.icons.length} new icons`} in v{latest.version}. {latest.note}
             </p>
           </div>
           <div className="fresh">
