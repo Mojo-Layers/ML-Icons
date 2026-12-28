@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-29",
+    "styles": [],
+    "icons": [
+      "umbrella",
+      "ice-cream",
+      "suitcase",
+      "thermometer",
+      "wallet",
+      "headphones"
+    ],
+    "note": "Six icons for a day out, from the umbrella to the headphones."
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-23",
     "styles": [
